@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rentabilidad Salones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Lato:wght@400;700&display=swap">
+<style>
+/* Estilo del Portafolio de Eventos 2026: bandas azul marino, cian y dorado, tipografía condensada.
+   Un solo tema claro, como el portafolio impreso. */
+:root{
+  --navy:#121a2b; --navy-2:#1c2740;
+  --cyan:#5ad1ef; --cyan-ink:#1688ad;
+  --gold:#c6aa7a; --gold-ink:#9a7b47;
+  --slate:#8e98aa;
+  --bg:#ffffff; --panel:#f5f6f8; --line:#e2e5ea; --ink:#121a2b; --muted:#667085;
+  --good:#17865a; --bad:#c2412d;
+  --display:"Barlow Condensed","Arial Narrow",ui-sans-serif,system-ui,sans-serif;
+  --body:"Lato",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+[hidden]{display:none!important}
+.in{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;letter-spacing:.01em;text-wrap:balance}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}
+.lbl{font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- banda superior ---------- */
+.band{background:var(--navy);color:#fff}
+.band .in{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:22px}
+.brand{display:grid;gap:2px;min-width:0}
+.brand h1{font-size:clamp(30px,5vw,44px);line-height:1;text-transform:uppercase}
+.session{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#cfd6e2}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);display:inline-block}
+.hero{background:var(--navy-2);color:#fff;border-top:1px solid rgba(255,255,255,.08)}
+.hero .in{display:flex;gap:28px 48px;flex-wrap:wrap;align-items:flex-end;padding-block:18px 22px}
+.stat{display:grid;gap:0}
+.stat b{font-family:var(--display);font-size:38px;line-height:1;color:var(--gold)}
+.stat span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#aeb8c9}
+.hero p{margin:0;max-width:52ch;color:#cfd6e2;font-size:14px;flex:1;min-width:240px}
+.datastatus{font-size:12px;color:#aeb8c9}
+
+/* ---------- botones ---------- */
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor;white-space:nowrap}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.band .btn{color:#fff}.band .btn:hover{background:#fff;color:var(--navy)}
+.btn.solid{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.solid:hover{background:var(--navy-2)}
+.btn.ghost{color:var(--muted);border-color:var(--line)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--ink)}
+.btn[disabled]{opacity:.5;cursor:default}
+
+main.in{display:grid;gap:40px;padding-block:36px 56px}
+section{display:grid;gap:14px;min-width:0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.sec-h h2{font-size:24px;text-transform:uppercase}
+.sec-h .tag{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan-ink)}
+
+/* ---------- selector de salones ---------- */
+.salones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sal{all:unset;cursor:pointer;display:grid;gap:6px;padding:16px 18px;background:var(--panel);border-top:3px solid var(--line);transition:border-color .15s,background .15s}
+.sal:hover{border-top-color:var(--slate)}
+.sal:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.sal .n{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;line-height:1.05}
+.sal .s{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan-ink)}
+.sal .p{display:flex;gap:14px;font-family:var(--display);font-weight:600;font-size:17px}
+.sal .p .m{color:var(--cyan-ink)}.sal .p .c{color:var(--gold-ink)}
+.sal .p small{display:block;font-family:var(--body);font-weight:400;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sal[aria-pressed="true"]{background:var(--navy);border-top-color:var(--cyan);color:#fff}
+.sal[aria-pressed="true"] .s{color:var(--cyan)}
+.sal[aria-pressed="true"] .p .m{color:var(--cyan)}.sal[aria-pressed="true"] .p .c{color:var(--gold)}
+.sal[aria-pressed="true"] .p small{color:#aeb8c9}
+
+/* ---------- ficha del salón (como la página del portafolio) ---------- */
+.ficha{border:1px solid var(--line);min-width:0}
+.ficha-h{background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 24px}
+.ficha-h .t{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;min-width:0}
+.ficha-h h2{font-size:clamp(26px,4vw,36px);text-transform:uppercase;line-height:1}
+.ficha-h .t span{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+.precios{display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap;min-width:0}
+.precio{display:grid;text-align:right}
+.precio b{font-family:var(--display);font-size:30px;line-height:1}
+.precio span{font-size:12px;color:#cfd6e2}
+.precio.m b{color:var(--cyan)}.precio.c b{color:var(--gold)}
+.precio+.precio{border-left:1px solid rgba(255,255,255,.18);padding-left:22px}
+.ficha-b{display:grid;grid-template-columns:240px minmax(0,1fr);min-width:0}
+.dims{background:var(--panel);padding:22px 24px;display:grid;gap:14px;align-content:start;border-right:1px solid var(--line)}
+.dims div{display:grid;gap:2px}
+.dims b{font-family:var(--display);font-size:21px;line-height:1.15}
+.dims span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.montajes{padding:22px 24px;display:grid;gap:12px;align-content:start;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{all:unset;cursor:pointer;display:grid;justify-items:center;gap:4px;padding:14px 8px 12px;background:var(--panel);border-top:3px solid var(--slate);text-align:center}
+.tile:nth-child(4n+1){border-top-color:var(--cyan)}.tile:nth-child(4n+2){border-top-color:var(--gold)}.tile:nth-child(4n+3){border-top-color:var(--slate)}.tile:nth-child(4n+4){border-top-color:var(--cyan)}
+.tile svg{width:30px;height:22px;color:var(--ink)}
+.tile b{font-family:var(--display);font-size:34px;line-height:1}
+.tile:nth-child(4n+1) b,.tile:nth-child(4n+4) b{color:var(--cyan-ink)}
+.tile:nth-child(4n+2) b{color:var(--gold-ink)}
+.tile span{font-size:13px}
+.tile:hover{background:#eceef2}
+.tile:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.tile[aria-pressed="true"]{background:var(--navy);color:#fff}
+.tile[aria-pressed="true"] svg{color:#fff}
+.tile[aria-pressed="true"] b{color:var(--cyan)!important}
+
+/* ---------- controles ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:22px 36px;align-items:flex-end}
+.ctl{display:grid;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{all:unset;cursor:pointer;padding:10px 16px;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line)}
+.stepper button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:var(--navy)}
+.stepper button:hover{background:var(--panel)}
+.stepper button:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.stepper output,.stepper input.step-in{all:unset;min-width:64px;width:72px;text-align:center;font-family:var(--display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stepper input.step-in::-webkit-inner-spin-button,.stepper input.step-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper input.step-in{-moz-appearance:textfield}
+.stepper input.step-in:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.hint{font-size:12px;color:var(--muted)}
+
+details.box{border:1px solid var(--line)}
+details.box>summary{cursor:pointer;list-style:none;padding:14px 18px;font-family:var(--display);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;gap:12px}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::after{content:"+";color:var(--muted)}
+details.box[open]>summary::after{content:"–"}
+details.box>summary .sub{font-family:var(--body);font-weight:400;font-size:13px;text-transform:none;letter-spacing:0;color:var(--muted);flex:1}
+.eq-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;padding:0 18px 14px}
+.eq-list label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;padding:10px 0;border-bottom:1px solid var(--line)}
+.eq-list label span{flex:1;min-width:0}
+.eq-list label b{font-weight:700;color:var(--cyan-ink);font-variant-numeric:tabular-nums}
+.eq-list input{accent-color:var(--navy);margin-top:3px}
+
+/* ---------- resultado ---------- */
+.result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border:1px solid var(--line)}
+.verdict{background:var(--navy);color:#fff;padding:26px 28px;display:grid;gap:12px;align-content:start}
+.verdict .lbl{color:#aeb8c9}
+.badge{justify-self:start;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.14em;text-transform:uppercase;padding:5px 12px;border:1px solid currentColor}
+.badge.ok{color:var(--cyan)}.badge.no{color:#ff9b88}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(44px,7vw,64px);line-height:.95;color:var(--gold);font-variant-numeric:tabular-nums}
+.verdict .sub{color:#cfd6e2;font-size:14px}
+.warn{font-size:13px;color:#ffc9bf;border-left:2px solid #ff9b88;padding-left:10px}
+.result dl{margin:0;padding:18px 28px;display:grid}
+dl{margin:0}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+dl div:last-child{border-bottom:0}
+dt{color:var(--muted)}dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+dl .tot dt,dl .tot dd{color:var(--ink);font-weight:700}
+dl .tot{border-bottom-color:var(--ink)}
+
+.limits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.limit{background:var(--panel);padding:16px 18px;border-top:3px solid var(--slate);display:grid;gap:2px;align-content:start}
+.limit:nth-child(1){border-top-color:var(--cyan)}.limit:nth-child(2){border-top-color:var(--gold)}.limit:nth-child(4){border-top-color:var(--cyan)}
+.limit .v{font-family:var(--display);font-weight:700;font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums}
+.limit .t{font-size:12.5px;color:var(--muted)}
+
+.legend{display:flex;gap:18px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.legend .dash{width:16px;height:0;border-top:2px dashed var(--gold-ink);vertical-align:3px}
+.chart{overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.chart text{font-family:var(--body);fill:var(--muted);font-size:11px}
+
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px;border-bottom:2px solid var(--navy);white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid var(--line)}
+table.cmp{min-width:760px}
+table.cmp td{font-variant-numeric:tabular-nums}
+table.cmp td:not(:first-child),table.cmp th:not(:first-child){text-align:right}
+table.cmp tr.sel td{background:var(--panel);font-weight:700}
+table.cmp tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--cyan)}
+table.cmp .neg{color:var(--bad)}
+
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;padding:0 18px 18px}
+.note{font-size:13px;color:var(--muted);max-width:75ch;padding:0 18px 18px;margin:0}
+
+/* ---------- inicio de sesión y administración ---------- */
+.panel{border:1px solid var(--line);border-top:3px solid var(--cyan);background:var(--bg);padding:26px 28px;display:grid;gap:22px}
+.panel h2{font-size:26px;text-transform:uppercase}
+.login{max-width:440px}
+form{display:grid;gap:14px}
+.field{display:grid;gap:6px;min-width:0}
+.field label,.field .lbl2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+input[type=text],input[type=email],input[type=password],input[type=number],select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);padding:10px 12px;font-variant-numeric:tabular-nums;border-radius:0}
+input:focus,select:focus{outline:2px solid var(--cyan);outline-offset:0;border-color:var(--cyan)}
+.msg{font-size:13px;padding:10px 12px;border:1px solid var(--line);color:var(--muted)}
+.msg.err{color:var(--bad);border-color:var(--bad)}.msg.ok{color:var(--good);border-color:var(--good)}
+.row-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.group{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:18px}
+.group h3{font-size:19px;text-transform:uppercase}
+.group p{margin:0;font-size:13px;color:var(--muted)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tbl.admin table{min-width:900px}
+.tbl.admin td input{padding:8px 9px;min-width:80px}
+.tbl.admin td:first-child input{min-width:220px}
+.tbl.admin td.r{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted);white-space:nowrap}
+.savebar{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-top:1px solid var(--line);margin:0 -28px -26px;padding:14px 28px calc(14px + env(safe-area-inset-bottom,0px))}
+.status{font-size:13px;color:var(--muted)}
+
+footer.in{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-block:18px 28px}
+
+@media (max-width:860px){
+  .salones{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ficha-b{grid-template-columns:1fr}
+  .dims{border-right:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(3,minmax(0,1fr))}
+  .result{grid-template-columns:1fr}
+  .limits{grid-template-columns:1fr 1fr}
+  .grid4{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+  .salones{grid-template-columns:1fr}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eq-list,.cols{grid-template-columns:1fr}
+  .dims{grid-template-columns:1fr 1fr}
+  .precios{gap:14px}.precio+.precio{padding-left:14px}
+  .precio b{font-size:24px}.precio{text-align:left}
+  .ficha-h{padding-top:16px;padding-bottom:16px}
+  .ficha-h,.montajes,.dims,.verdict,.result dl,.panel{padding-left:18px;padding-right:18px}
+  .savebar{margin:0 -18px -26px;padding-left:18px;padding-right:18px}
+  .grid3{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- alimentos y bebidas ---------- */
+.ayb-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:0;border:1px solid var(--line);align-items:stretch}
+.ayb-sum>div{padding:14px 18px;display:grid;gap:2px;border-right:1px solid var(--line);min-width:0}
+.ayb-sum b{font-family:var(--display);font-weight:700;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+#ayb-desc{color:var(--cyan-ink)}
+.ayb-sum .act{display:flex;align-items:center;justify-content:center;border-right:0}
+.tiers{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.tier{padding:10px 14px;font-size:12.5px;color:var(--muted);border-right:1px solid var(--line);display:grid;gap:1px}
+.tier:last-child{border-right:0}
+.tier b{font-family:var(--display);font-size:20px;font-weight:700;color:var(--ink);line-height:1.1}
+.tier.on{background:var(--navy);color:#cfd6e2}
+.tier.on b{color:var(--cyan)}
+.cats{display:grid;gap:8px}
+.cat{border:1px solid var(--line)}
+.cat>summary{cursor:pointer;list-style:none;padding:12px 16px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.cat>summary::-webkit-details-marker{display:none}
+.cat>summary .cn{font-family:var(--display);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.03em}
+.cat>summary .cnota{font-size:12px;color:var(--muted);flex:1}
+.cat>summary .csum{font-family:var(--display);font-weight:700;font-size:16px;color:var(--cyan-ink);font-variant-numeric:tabular-nums}
+.cat>summary::after{content:"+";color:var(--muted);margin-left:4px}
+.cat[open]>summary::after{content:"–"}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;padding:0 16px 10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.item .in-n{font-size:14px}
+.item .in-p{font-size:12.5px;color:var(--gold-ink);font-weight:700;font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;gap:6px;grid-row:1/3;grid-column:2}
+.qty input{width:70px!important;padding:7px 8px!important;text-align:right}
+.qty .x{all:unset;cursor:pointer;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan-ink);border:1px solid var(--line);padding:6px 8px;white-space:nowrap}
+.qty .x:hover{border-color:var(--cyan-ink)}
+.qty .x:focus-visible{outline:2px solid var(--cyan)}
+.item.has{background:linear-gradient(90deg,rgba(90,209,239,.12),transparent 60%)}
+.salon-check{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 22px;align-items:center;border:1px solid var(--line);border-left:4px solid var(--cyan);padding:14px 20px}
+.salon-check.no{border-left-color:var(--bad)}
+.salon-check .big2{font-family:var(--display);font-weight:700;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.salon-check .sub2{font-size:13px;color:var(--muted)}
+.badge2{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border:1px solid currentColor;color:var(--good);white-space:nowrap}
+.badge2.no{color:var(--bad)}
+@media (max-width:860px){.ayb-sum{grid-template-columns:1fr 1fr}.ayb-sum>div:nth-child(2){border-right:0}.ayb-sum>div{border-bottom:1px solid var(--line)}.tiers{grid-template-columns:1fr 1fr}.items{grid-template-columns:1fr}.salon-check{grid-template-columns:1fr}}
+
+/* editor de costos */
+.editor{border:1px solid var(--line);border-top:3px solid var(--gold);padding:18px 20px;display:grid;gap:18px;background:var(--panel)}
+.editor h3{font-size:22px;text-transform:uppercase}
+.ebox{display:grid;gap:10px;background:#fff;border:1px solid var(--line);padding:14px 16px}
+.eh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.eh b{font-family:var(--display);font-size:18px;text-transform:uppercase;letter-spacing:.03em}
+.eh span{font-family:var(--display);font-weight:700;font-size:20px;color:var(--cyan-ink);font-variant-numeric:tabular-nums}
+.etot{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:var(--navy);color:#fff;padding:14px 18px;flex-wrap:wrap}
+.etot span{font-size:13px;color:#cfd6e2}
+.etot b{font-family:var(--display);font-size:28px;color:var(--gold);font-variant-numeric:tabular-nums}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer}
+.chk input{accent-color:var(--navy)}
+.tbl.admin td.r b{color:var(--ink)}
+.rowsel td{background:var(--panel)}
+.rowsel td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.btn.sm{padding:6px 10px;font-size:13px}
+
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--navy)}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <div class="brand">
+      <span class="eyebrow">Hotel Chicamocha · Portafolio de eventos 2026</span>
+      <h1>Rentabilidad Salones</h1>
+    </div>
+    <div class="session" id="session"></div>
+  </div>
+</header>
+<div class="hero">
+  <div class="in">
+    <div class="stat"><b id="st-sal">7</b><span>Salones</span></div>
+    <div class="stat"><b id="st-pax">400</b><span>Personas máx.</span></div>
+    <div class="stat"><b>301</b><span>m² salón principal</span></div>
+    <p>Elige el salón, el montaje y la jornada. Verás lo que paga el cliente, lo que le cuesta al hotel y el margen que deja el evento. <span class="datastatus" id="data-status"></span></p>
+  </div>
+</div>
+
+<main class="in">
+  <!-- INICIO DE SESIÓN -->
+  <section class="panel login" id="login-panel" hidden aria-labelledby="h-login">
+    <h2 id="h-login">Iniciar sesión</h2>
+    <p class="hint" id="login-intro" style="margin:0">Ingresa para editar precios, capacidades, costos e impuestos.</p>
+    <form id="login-form" autocomplete="on">
+      <div class="field"><label for="in-user" id="lbl-user">Usuario</label><input type="text" id="in-user" autocomplete="username" required></div>
+      <div class="field"><label for="in-pass">Contraseña</label><input type="password" id="in-pass" autocomplete="current-password" required></div>
+      <div class="field" id="f-pass2" hidden><label for="in-pass2">Repite la contraseña</label><input type="password" id="in-pass2" autocomplete="new-password"></div>
+      <div class="msg" id="login-msg" hidden></div>
+      <div class="row-actions">
+        <button class="btn solid" type="submit" id="login-submit">Entrar</button>
+        <button class="btn ghost" type="button" id="login-cancel">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- PANEL DE ADMINISTRACIÓN -->
+  <section class="panel" id="admin-panel" hidden aria-labelledby="h-admin">
+    <div class="top">
+      <div style="display:grid;gap:4px"><span class="lbl">Administración</span><h2 id="h-admin">Editar datos</h2></div>
+      <button class="btn ghost" type="button" id="admin-close">Ocultar panel</button>
+    </div>
+    <form id="cfg-form" novalidate>
+      <div class="group">
+        <h3>Generales</h3>
+        <div class="grid4">
+          <div class="field"><label for="g-iva">IVA (%)</label><input type="number" id="g-iva" min="0" max="100" step="any"></div>
+          <div class="field"><label for="g-margen">Margen objetivo (%)</label><input type="number" id="g-margen" min="0" max="99" step="any"></div>
+          <div class="field"><label for="g-hc">Horas jornada completa</label><input type="number" id="g-hc" min="1" step="any"></div>
+          <div class="field"><label for="g-hm">Horas media jornada</label><input type="number" id="g-hm" min="1" step="any"></div>
+          <div class="field"><label for="g-mant">Costo minuto mantenimiento ($)</label><input type="number" id="g-mant" min="0" step="any"></div>
+          <div class="field"><label for="g-oper">Costo hora operario / mesero ($)</label><input type="number" id="g-oper" min="0" step="any"></div>
+          <div class="field"><label for="g-hx">Precio hora extra (% del valor hora)</label><input type="number" id="g-hx" min="0" step="any"></div>
+          <div class="field"><label for="g-maxhx">Máximo de horas extra</label><input type="number" id="g-maxhx" min="0" step="any"></div>
+          <div class="field"><label for="g-ppp">Precio por persona ($)</label><input type="number" id="g-ppp" min="0" step="any"></div>
+          <div class="field"><label for="g-cpp">Costo por persona ($)</label><input type="number" id="g-cpp" min="0" step="any"></div>
+        </div>
+      </div>
+      <div class="group">
+        <h3>Servicio de mesero</h3>
+        <div class="grid4">
+          <div class="field"><label for="g-mpax">Personas por mesero</label><input type="number" id="g-mpax" min="1" step="any"></div>
+          <div class="field"><label for="g-mh">Horas del turno</label><input type="number" id="g-mh" min="1" step="any"></div>
+          <div class="field"><label for="g-mdia">Precio turno diurno ($)</label><input type="number" id="g-mdia" min="0" step="any"></div>
+          <div class="field"><label for="g-mnoc">Precio nocturno / dominical ($)</label><input type="number" id="g-mnoc" min="0" step="any"></div>
+          <div class="field"><label for="g-mhx">Precio hora extra mesero ($)</label><input type="number" id="g-mhx" min="0" step="any"></div>
+        </div>
+        <p>Los meseros se suman a lo que paga el cliente; no se les asigna costo en la rentabilidad.</p>
+      </div>
+      <div class="group">
+        <h3>Descuentos por consumo de alimentos y bebidas</h3>
+        <div class="grid4">
+          <div class="field"><label for="g-d1">Consumo menor al salón (%)</label><input type="number" id="g-d1" min="0" max="100" step="any"></div>
+          <div class="field"><label for="g-d2">Consumo igual al salón (%)</label><input type="number" id="g-d2" min="0" max="100" step="any"></div>
+          <div class="field"><label for="g-d3">Consumo del doble o más (%)</label><input type="number" id="g-d3" min="0" max="100" step="any"></div>
+          <div class="field"><label for="g-x2">«El doble» = veces el salón</label><input type="number" id="g-x2" min="1" step="any"></div>
+          <div class="field"><label for="g-imp">Impuesto al consumo AyB (%)</label><input type="number" id="g-imp" min="0" step="any"></div>
+          <div class="field"><label for="g-ayc">Costo de AyB (% del ingreso)</label><input type="number" id="g-ayc" min="0" max="100" step="any"></div>
+        </div>
+        <p>El descuento se aplica solo al precio del salón. El costo de AyB es el porcentaje del ingreso sin impuesto que le cuesta al hotel preparar los alimentos y bebidas.</p>
+        <details class="box"><summary>Precios del menú <span class="sub">133 productos</span></summary>
+          <div class="tbl admin" style="padding:0 18px 18px"><table style="min-width:520px"><thead><tr><th>Categoría</th><th>Producto</th><th>Precio ($)</th></tr></thead><tbody id="a-ayb"></tbody></table></div>
+        </details>
+      </div>
+      <div class="group">
+        <h3>Salones, montajes y costos</h3>
+        <div class="controls" style="gap:12px 24px">
+          <div class="field" style="min-width:220px"><label for="a-salon">Salón</label><select id="a-salon"></select></div>
+          <div class="field" style="min-width:150px"><label for="a-pm">Precio media jornada ($)</label><input type="number" id="a-pm" min="0" step="any"></div>
+          <div class="field" style="min-width:150px"><label for="a-pc">Precio jornada completa ($)</label><input type="number" id="a-pc" min="0" step="any"></div>
+        </div>
+        <div class="tbl admin"><table style="min-width:640px">
+          <thead><tr><th>Montaje</th><th>Capacidad</th><th>Costo media</th><th>Costo completa</th><th></th></tr></thead>
+          <tbody id="a-rows"></tbody>
+        </table></div>
+
+        <div class="editor" id="a-edit">
+          <div class="top">
+            <div style="display:grid;gap:2px"><span class="lbl">Editar costos</span><h3 id="e-tit"></h3></div>
+            <div class="controls" style="gap:10px 18px;align-items:center">
+              <div class="seg" role="group" aria-label="Jornada a editar"><button type="button" id="a-jm" aria-pressed="false">Media</button><button type="button" id="a-jc" aria-pressed="true">Completa</button></div>
+              <label class="chk"><input type="checkbox" id="a-both" checked> Aplicar a las dos jornadas</label>
+            </div>
+          </div>
+
+          <div class="ebox">
+            <div class="eh"><b>1 · Material directo</b><span id="e-mdt"></span></div>
+            <div class="tbl admin"><table style="min-width:560px">
+              <thead><tr><th>Insumo</th><th>Cantidad</th><th>Precio unitario ($)</th><th>Total</th></tr></thead>
+              <tbody id="e-md"></tbody>
+            </table></div>
+          </div>
+
+          <div class="ebox">
+            <div class="eh"><b>2 · Mano de obra directa</b><span id="e-modt"></span></div>
+            <div class="grid4">
+              <div class="field"><label for="e-mant">Costo minuto aseo, montaje y técnica ($)</label><input type="number" id="e-mant" min="0" step="any"></div>
+              <div class="field"><label for="e-oper">Costo hora operario / mesero ($)</label><input type="number" id="e-oper" min="0" step="any"></div>
+            </div>
+            <div class="tbl admin"><table style="min-width:560px">
+              <thead><tr><th>Proceso</th><th>Minutos</th><th>Costo por minuto</th><th>Total</th></tr></thead>
+              <tbody id="e-mod"></tbody>
+            </table></div>
+            <p>El costo por minuto es el mismo para todos los salones (salario ÷ horas del mes ÷ 60).</p>
+          </div>
+
+          <div class="ebox">
+            <div class="eh"><b>3 · Costos indirectos (CIF)</b><span id="e-cift"></span></div>
+            <div class="grid4">
+              <div class="field"><label for="e-cif">CIF por hora de este salón ($)</label><input type="number" id="e-cif" min="0" step="any"></div>
+              <div class="field"><label for="e-horas" id="e-horas-l">Horas de la jornada</label><input type="number" id="e-horas" min="0.5" step="any"></div>
+            </div>
+            <p>El CIF por hora vale para todos los montajes del salón. Las horas de la jornada valen para todos los salones.</p>
+          </div>
+
+          <div class="etot"><span>Material directo + mano de obra + CIF</span><b id="e-tot"></b></div>
+        </div>
+      </div>
+      <div class="group">
+        <h3>Equipos audiovisuales</h3>
+        <p>Precio que paga el cliente (con IVA) y costo para el hotel por evento.</p>
+        <div class="tbl admin"><table style="min-width:560px">
+          <thead><tr><th>Equipo</th><th>Precio ($)</th><th>Costo ($)</th></tr></thead>
+          <tbody id="a-eq"></tbody>
+        </table></div>
+      </div>
+      <div class="group" id="g-cred" hidden>
+        <h3>Cambiar usuario y contraseña</h3>
+        <div class="grid3">
+          <div class="field"><label for="c-newuser">Usuario</label><input type="text" id="c-newuser" autocomplete="username"></div>
+          <div class="field"><label for="c-newpass">Nueva contraseña</label><input type="password" id="c-newpass" autocomplete="new-password"></div>
+          <div class="field" style="align-self:end"><button class="btn" type="button" id="btn-pass">Guardar usuario y contraseña</button></div>
+        </div>
+        <div class="msg" id="pass-msg" hidden></div>
+      </div>
+      <div class="savebar">
+        <span class="status" id="save-status">Los cambios se ven en el simulador al instante. Guarda para que todos los vean.</span>
+        <div class="row-actions">
+          <button class="btn ghost" type="button" id="btn-reset">Restablecer portafolio 2026</button>
+          <button class="btn solid" type="submit" id="btn-save">Guardar cambios</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="h-sal">
+    <div class="sec-h"><h2 id="h-sal">01 · Elige el salón</h2><span class="tag">Precios con IVA 19 %</span></div>
+    <div class="salones" id="salones" role="group" aria-labelledby="h-sal"></div>
+  </section>
+
+  <section aria-labelledby="f-nombre">
+    <div class="ficha">
+      <div class="ficha-h">
+        <div class="t"><h2 id="f-nombre"></h2><span id="f-sub"></span></div>
+        <div class="precios">
+          <div class="precio m"><b id="f-pm"></b><span>Media jornada</span></div>
+          <div class="precio c"><b id="f-pc"></b><span>Jornada completa</span></div>
+        </div>
+      </div>
+      <div class="ficha-b">
+        <div class="dims" id="f-dims"></div>
+        <div class="montajes">
+          <span class="lbl" id="h-mont">Capacidad por montaje · elige uno</span>
+          <div class="tiles" id="montajes" role="group" aria-labelledby="h-mont"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-ev">
+    <div class="sec-h"><h2 id="h-ev">02 · Detalles del evento</h2></div>
+    <div class="controls">
+      <div class="ctl">
+        <span class="lbl" id="h-jor">Jornada</span>
+        <div class="seg" role="group" aria-labelledby="h-jor">
+          <button id="j-m" type="button" aria-pressed="false">Media</button>
+          <button id="j-c" type="button" aria-pressed="true">Completa</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="lbl" id="h-pax">Personas</span>
+        <div class="stepper" role="group" aria-labelledby="h-pax">
+          <button id="p-menos" type="button" aria-label="Una persona menos">−</button>
+          <input id="pax" type="number" min="1" step="any" aria-label="Número de personas" class="step-in">
+          <button id="p-mas" type="button" aria-label="Una persona más">+</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="lbl" id="h-hx">Horas extra</span>
+        <div class="stepper" role="group" aria-labelledby="h-hx">
+          <button id="h-menos" type="button" aria-label="Una hora menos">−</button>
+          <output id="hx">0</output>
+          <button id="h-mas" type="button" aria-label="Una hora más">+</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="lbl" id="h-mes">Servicio de mesero</span>
+        <div class="seg" role="group" aria-labelledby="h-mes">
+          <button id="m-no" type="button" aria-pressed="true">No</button>
+          <button id="m-dia" type="button" aria-pressed="false">Diurno</button>
+          <button id="m-noc" type="button" aria-pressed="false">Nocturno / dom.</button>
+        </div>
+        <span class="hint" id="mes-hint"></span>
+      </div>
+    </div>
+    <details class="box" id="eq-box">
+      <summary>Equipos audiovisuales <span class="sub" id="eq-sum"></span></summary>
+      <div class="eq-list" id="eq-list"></div>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-ayb">
+    <div class="sec-h"><h2 id="h-ayb">03 · Alimentos y bebidas</h2><span class="tag">Precios con impuesto al consumo 8 %</span></div>
+    <div class="ayb-sum">
+      <div><span class="lbl">Consumo AyB</span><b id="ayb-total">$0</b></div>
+      <div><span class="lbl">Frente al valor del salón</span><b id="ayb-ratio">0 %</b></div>
+      <div><span class="lbl">Descuento en el salón</span><b id="ayb-desc">0 %</b></div>
+      <div class="act"><button class="btn ghost" type="button" id="ayb-clear">Vaciar</button></div>
+      <div class="tiers" id="ayb-tiers"></div>
+    </div>
+    <p class="hint" style="margin:0" id="ayb-hint">Escribe las cantidades. En los productos por persona, «× personas» pone el número de asistentes.</p>
+    <div class="cats" id="ayb-cats"></div>
+  </section>
+
+  <section aria-labelledby="h-res">
+    <div class="sec-h"><h2 id="h-res">04 · Rentabilidad del evento</h2></div>
+    <div class="result" aria-live="polite">
+      <div class="verdict">
+        <span class="lbl" id="r-titulo"></span>
+        <span class="badge" id="r-badge"></span>
+        <div><div class="big" id="r-util"></div><div class="sub">utilidad del evento · margen <span id="r-margen"></span></div></div>
+        <div class="sub" id="r-sug"></div>
+        <div class="warn" id="r-warn" hidden></div>
+      </div>
+      <dl id="r-dl"></dl>
+    </div>
+    <div class="salon-check" id="salon-check">
+      <span class="badge2" id="sc-badge"></span>
+      <div><div class="sub2" id="sc-t"></div><div class="sub2" id="sc-d"></div></div>
+      <div style="text-align:right"><div class="big2" id="sc-u"></div><div class="sub2" id="sc-m"></div></div>
+    </div>
+    <div class="limits">
+      <div class="limit"><span class="v" id="l-cap"></span><span class="t" id="l-cap-t"></span></div>
+      <div class="limit"><span class="v" id="l-pp"></span><span class="t" id="l-pp-t"></span></div>
+      <div class="limit"><span class="v" id="l-min"></span><span class="t" id="l-min-t"></span></div>
+      <div class="limit"><span class="v" id="l-mes"></span><span class="t" id="l-mes-t"></span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-chart">
+    <div class="sec-h"><h2 id="h-chart">05 · Margen del salón por montaje</h2><span class="tag" id="chart-tag"></span></div>
+    <div class="legend"><span><i style="background:var(--navy)"></i>Montaje elegido</span><span><i style="background:var(--slate)"></i>Otros montajes</span><span><i class="dash"></i><span id="lg-obj">Margen objetivo</span></span></div>
+    <div class="chart" id="chart"></div>
+    <div class="tbl"><table class="cmp">
+      <thead><tr><th>Montaje</th><th>Capacidad</th><th>Precio cliente</th><th>Ingreso sin IVA</th><th>Costo</th><th>Utilidad</th><th>Margen</th><th>Precio sugerido</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table></div>
+  </section>
+
+  <details class="box">
+    <summary>Cómo se calcula</summary>
+    <div class="cols">
+      <div><span class="lbl">Material directo</span><dl id="d-md"></dl></div>
+      <div><span class="lbl">Mano de obra directa</span><dl id="d-mod"></dl></div>
+      <div><span class="lbl">Costos indirectos (CIF)</span><dl id="d-cif"></dl></div>
+      <div><span class="lbl">Precio</span><dl id="d-pre"></dl></div>
+    </div>
+    <p class="note" id="d-nota"></p>
+  </details>
+</main>
+<footer class="in">Precios, capacidades, equipos y mesero: Portafolio de Eventos 2026. Costos (material, mano de obra y CIF): archivo COSTEO SALONES DE EVENTOS 2023. Calle 34 No. 31-24 · Bucaramanga.</footer>
+<script>
+var DEF={"iva":19,"margen":70,"hC":10,"hM":5,"mant":206.5085,"oper":8928.0,"hxPct":100,"maxHx":8,"ppp":0,"cpp":0,"mesPax":20,"mesHoras":8,"mesDia":192000,"mesNoche":252000,"mesHx":36000,"salones":[{"n":"Gustavo Liévano","sub":"Salón principal","dim":"23,5 × 12,84 m","area":"301,74 m²","alt":"3,01 m","cifHora":61062.64,"montajes":[{"n":"Auditorio","cap":400,"pC":3150000,"pM":2250000,"C":{"md":28133.15,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":240,"montaje":270,"tecnica":60}},"M":{"md":28133.15,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":240,"montaje":270,"tecnica":60}}},{"n":"Aula","cap":200,"pC":3150000,"pM":2250000,"C":{"md":253334.19,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",170,1364.8548]],"min":{"aseo":240,"montaje":240,"tecnica":60}},"M":{"md":253334.19,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",170,1364.8548]],"min":{"aseo":240,"montaje":240,"tecnica":60}}},{"n":"Espina","cap":150,"pC":3150000,"pM":2250000,"C":{"md":195327.87,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",127.5,1364.8548]],"min":{"aseo":240,"montaje":270,"tecnica":60}},"M":{"md":195327.87,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",127.5,1364.8548]],"min":{"aseo":240,"montaje":270,"tecnica":60}}},{"n":"Tipo U","cap":80,"pC":3150000,"pM":2250000,"C":{"md":120260.85,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",72.5,1364.8548]],"min":{"aseo":240,"montaje":270,"tecnica":60}},"M":{"md":120260.85,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",72.5,1364.8548]],"min":{"aseo":240,"montaje":270,"tecnica":60}}},{"n":"Banquete","cap":150,"pC":3150000,"pM":2250000,"C":{"md":31545.29,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":240,"montaje":300,"tecnica":60}},"M":{"md":31545.29,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":240,"montaje":300,"tecnica":60}}},{"n":"Cóctel","cap":350,"pC":3150000,"pM":2250000,"C":{"md":280631.29,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",190,1364.8548]],"min":{"aseo":240,"montaje":300,"tecnica":60}},"M":{"md":280631.29,"mdDet":[["Cera para piso de madera (metros)",301.74,70.62],["Lavado de ropa (kg)",190,1364.8548]],"min":{"aseo":240,"montaje":300,"tecnica":60}}}]},{"n":"Liévano 1","sub":"Sección del Gustavo Liévano","dim":"","area":"","alt":"","cifHora":36782.48,"montajes":[{"n":"Auditorio","cap":150,"pC":1570000,"pM":1121000,"C":{"md":19660.17,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":105,"montaje":165,"tecnica":60}},"M":{"md":19660.17,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":105,"montaje":165,"tecnica":60}}},{"n":"Aula","cap":80,"pC":1570000,"pM":1121000,"C":{"md":84490.77,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",52.5,1364.8548]],"min":{"aseo":135,"montaje":195,"tecnica":60}},"M":{"md":84490.77,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",52.5,1364.8548]],"min":{"aseo":135,"montaje":195,"tecnica":60}}},{"n":"Espina","cap":80,"pC":1570000,"pM":1121000,"C":{"md":74254.36,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",45,1364.8548]],"min":{"aseo":135,"montaje":195,"tecnica":60}},"M":{"md":74254.36,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",45,1364.8548]],"min":{"aseo":135,"montaje":195,"tecnica":60}}},{"n":"Tipo U","cap":40,"pC":1570000,"pM":1121000,"C":{"md":57193.67,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",32.5,1364.8548]],"min":{"aseo":105,"montaje":165,"tecnica":60}},"M":{"md":57193.67,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",32.5,1364.8548]],"min":{"aseo":105,"montaje":165,"tecnica":60}}},{"n":"Imperial","cap":40,"pC":1570000,"pM":1121000,"C":{"md":50369.4,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",27.5,1364.8548]],"min":{"aseo":135,"montaje":195,"tecnica":60}},"M":{"md":50369.4,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",27.5,1364.8548]],"min":{"aseo":135,"montaje":195,"tecnica":60}}},{"n":"Banquete","cap":60,"pC":1570000,"pM":1121000,"C":{"md":23072.3,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":135,"montaje":195,"tecnica":60}},"M":{"md":23072.3,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":135,"montaje":195,"tecnica":60}}},{"n":"Cóctel","cap":150,"pC":1570000,"pM":1121000,"C":{"md":64017.95,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",37.5,1364.8548]],"min":{"aseo":135,"montaje":195,"tecnica":60}},"M":{"md":64017.95,"mdDet":[["Cera para piso de madera (metros)",181.76,70.62],["Lavado de ropa (kg)",37.5,1364.8548]],"min":{"aseo":135,"montaje":195,"tecnica":60}}}]},{"n":"Liévano 2","sub":"Sección del Gustavo Liévano","dim":"","area":"","alt":"","cifHora":24089.94,"montajes":[{"n":"Auditorio","cap":80,"pC":1050000,"pM":750000,"C":{"md":15230.88,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}},"M":{"md":15230.88,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}}},{"n":"Aula","cap":35,"pC":1050000,"pM":750000,"C":{"md":80061.48,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",52.5,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60}},"M":{"md":80061.48,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",52.5,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60}}},{"n":"Espina","cap":35,"pC":1050000,"pM":750000,"C":{"md":69825.07,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",45,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60}},"M":{"md":69825.07,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",45,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60}}},{"n":"Tipo U","cap":30,"pC":1050000,"pM":750000,"C":{"md":52764.39,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",32.5,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}},"M":{"md":52764.39,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",32.5,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}}},{"n":"Imperial","cap":20,"pC":1050000,"pM":750000,"C":{"md":45940.11,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",27.5,1364.8548]],"min":{"aseo":120,"montaje":180,"tecnica":60}},"M":{"md":45940.11,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",27.5,1364.8548]],"min":{"aseo":120,"montaje":180,"tecnica":60}}},{"n":"Banquete","cap":40,"pC":1050000,"pM":750000,"C":{"md":18643.02,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60}},"M":{"md":18643.02,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60}}},{"n":"Cóctel","cap":50,"pC":1050000,"pM":750000,"C":{"md":59588.66,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",37.5,1364.8548]],"min":{"aseo":120,"montaje":180,"tecnica":60}},"M":{"md":59588.66,"mdDet":[["Cera para piso de madera (metros)",119.04,70.62],["Lavado de ropa (kg)",37.5,1364.8548]],"min":{"aseo":120,"montaje":180,"tecnica":60}}}]},{"n":"Bambú","sub":"Segundo salón principal","dim":"15,5 × 14,0 m","area":"217 m²","alt":"3,03 m","cifHora":43913.94,"montajes":[{"n":"Auditorio","cap":200,"pC":2200000,"pM":1570000,"C":{"md":22148.81,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":180,"montaje":180,"tecnica":60}},"M":{"md":22148.81,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":180,"montaje":180,"tecnica":60}}},{"n":"Aula","cap":100,"pC":2200000,"pM":1570000,"C":{"md":100627.96,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",62.5,1364.8548]],"min":{"aseo":180,"montaje":210,"tecnica":60}},"M":{"md":22148.81,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":180,"montaje":180,"tecnica":60}}},{"n":"Espina","cap":80,"pC":2200000,"pM":1570000,"C":{"md":110864.38,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",70,1364.8548]],"min":{"aseo":180,"montaje":270,"tecnica":60}},"M":{"md":110864.38,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",70,1364.8548]],"min":{"aseo":180,"montaje":270,"tecnica":60}}},{"n":"Tipo U","cap":40,"pC":2200000,"pM":1570000,"C":{"md":73330.87,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",42.5,1364.8548]],"min":{"aseo":180,"montaje":180,"tecnica":60}},"M":{"md":73330.87,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",42.5,1364.8548]],"min":{"aseo":180,"montaje":180,"tecnica":60}}},{"n":"Imperial","cap":80,"pC":2200000,"pM":1570000,"C":{"md":46033.77,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",22.5,1364.8548]],"min":{"aseo":180,"montaje":240,"tecnica":60}},"M":{"md":46033.77,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",22.5,1364.8548]],"min":{"aseo":180,"montaje":240,"tecnica":60}}},{"n":"Banquete","cap":40,"pC":2200000,"pM":1570000,"C":{"md":25560.95,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":180,"montaje":270,"tecnica":60}},"M":{"md":25560.95,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":180,"montaje":270,"tecnica":60}}},{"n":"Cóctel","cap":150,"pC":2200000,"pM":1570000,"C":{"md":162046.43,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",107.5,1364.8548]],"min":{"aseo":180,"montaje":270,"tecnica":60}},"M":{"md":162046.43,"mdDet":[["Cera para piso de madera (metros)",217,70.62],["Lavado de ropa (kg)",107.5,1364.8548]],"min":{"aseo":180,"montaje":270,"tecnica":60}}}]},{"n":"Guane","sub":"Salón intermedio","dim":"11,95 × 14,10 m","area":"168,49 m²","alt":"2,57 m","cifHora":34097.05,"montajes":[{"n":"Auditorio","cap":80,"pC":2000000,"pM":1380000,"C":{"md":9551.25,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":90,"montaje":120,"tecnica":60}},"M":{"md":9551.25,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":90,"montaje":120,"tecnica":60}}},{"n":"Aula","cap":60,"pC":2000000,"pM":1380000,"C":{"md":74381.85,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",52.5,1364.8548]],"min":{"aseo":90,"montaje":120,"tecnica":60}},"M":{"md":74381.85,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",52.5,1364.8548]],"min":{"aseo":90,"montaje":120,"tecnica":60}}},{"n":"Espina","cap":60,"pC":2000000,"pM":1380000,"C":{"md":64145.44,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",45,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60}},"M":{"md":64145.44,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",45,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60,"operario":300,"mesero":300}}},{"n":"Tipo U","cap":35,"pC":2000000,"pM":1380000,"C":{"md":47084.76,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",32.5,1364.8548]],"min":{"aseo":90,"montaje":90,"tecnica":60}},"M":{"md":47084.76,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",32.5,1364.8548]],"min":{"aseo":90,"montaje":90,"tecnica":60}}},{"n":"Imperial","cap":30,"pC":2000000,"pM":1380000,"C":{"md":40260.48,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",27.5,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60}},"M":{"md":40260.48,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",27.5,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60}}},{"n":"Banquete","cap":70,"pC":2000000,"pM":1380000,"C":{"md":12963.39,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60}},"M":{"md":12963.39,"mdDet":[["Limpiador multiuso (metros)",168.49,16.1848],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":90,"montaje":150,"tecnica":60}}}]},{"n":"Chicamocha","sub":"Salón intermedio","dim":"15,75 × 12,17 m","area":"191,67 m²","alt":"2,25 m","cifHora":38787.95,"montajes":[{"n":"Auditorio","cap":120,"pC":2000000,"pM":1380000,"C":{"md":9926.41,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":150,"tecnica":60}},"M":{"md":9926.41,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":150,"tecnica":60}}},{"n":"Aula","cap":60,"pC":2000000,"pM":1380000,"C":{"md":54284.2,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",37.5,1364.8548]],"min":{"aseo":60,"montaje":180,"tecnica":60}},"M":{"md":54284.2,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",37.5,1364.8548]],"min":{"aseo":60,"montaje":180,"tecnica":60}}},{"n":"Espina","cap":60,"pC":2000000,"pM":1380000,"C":{"md":64520.61,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",45,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}},"M":{"md":64520.61,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",45,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}}},{"n":"Tipo U","cap":40,"pC":2000000,"pM":1380000,"C":{"md":33811.37,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",22.5,1364.8548]],"min":{"aseo":60,"montaje":150,"tecnica":60}},"M":{"md":33811.37,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",22.5,1364.8548]],"min":{"aseo":60,"montaje":150,"tecnica":60}}},{"n":"Imperial","cap":30,"pC":2000000,"pM":1380000,"C":{"md":30399.24,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",20,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}},"M":{"md":30399.24,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",20,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}}},{"n":"Banquete","cap":70,"pC":2000000,"pM":1380000,"C":{"md":9926.41,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}},"M":{"md":9926.41,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}}},{"n":"Cóctel","cap":70,"pC":2000000,"pM":1380000,"C":{"md":108878.39,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",77.5,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}},"M":{"md":108878.39,"mdDet":[["Limpiador multiuso (metros)",191.67,16.1848],["Lavado de ropa (kg)",77.5,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}}}]},{"n":"Hormiga","sub":"Salón menor","dim":"11,45 × 10,30 m","area":"117,93 m²","alt":"2,30 m","cifHora":23865.3,"montajes":[{"n":"Auditorio","cap":80,"pC":1530000,"pM":1050000,"C":{"md":8717.9,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":150,"tecnica":60}},"M":{"md":8717.9,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":150,"tecnica":60}}},{"n":"Aula","cap":35,"pC":1530000,"pM":1050000,"C":{"md":53075.68,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",37.5,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}},"M":{"md":53075.68,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",37.5,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}}},{"n":"Espina","cap":35,"pC":1530000,"pM":1050000,"C":{"md":56487.81,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",40,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}},"M":{"md":56487.81,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",40,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}}},{"n":"Tipo U","cap":30,"pC":1530000,"pM":1050000,"C":{"md":39427.13,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",27.5,1364.8548]],"min":{"aseo":60,"montaje":180,"tecnica":60}},"M":{"md":39427.13,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",27.5,1364.8548]],"min":{"aseo":60,"montaje":180,"tecnica":60}}},{"n":"Imperial","cap":20,"pC":1530000,"pM":1050000,"C":{"md":15542.17,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",10,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}},"M":{"md":15542.17,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",10,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}}},{"n":"Banquete","cap":50,"pC":1530000,"pM":1050000,"C":{"md":8717.9,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}},"M":{"md":8717.9,"mdDet":[["Limpiador multiuso (metros)",117,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":210,"tecnica":60}}}]},{"n":"Comuneros","sub":"Salón menor","dim":"10,45 × 8,20 m","area":"85,69 m²","alt":"2,68 m","cifHora":17340.94,"montajes":[{"n":"Auditorio","cap":60,"pC":1530000,"pM":1050000,"C":{"md":8211.15,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":60,"tecnica":60}},"M":{"md":8211.15,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",5,1364.8548]],"min":{"aseo":60,"montaje":60,"tecnica":60}}},{"n":"Aula","cap":25,"pC":1530000,"pM":1050000,"C":{"md":52568.93,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",37.5,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}},"M":{"md":52568.93,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",37.5,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}}},{"n":"Espina","cap":25,"pC":1530000,"pM":1050000,"C":{"md":73041.75,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",52.5,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}},"M":{"md":73041.75,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",52.5,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}}},{"n":"Tipo U","cap":30,"pC":1530000,"pM":1050000,"C":{"md":38920.38,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",27.5,1364.8548]],"min":{"aseo":60,"montaje":90,"tecnica":60}},"M":{"md":38920.38,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",27.5,1364.8548]],"min":{"aseo":60,"montaje":90,"tecnica":60}}},{"n":"Imperial","cap":20,"pC":1530000,"pM":1050000,"C":{"md":28683.97,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",20,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}},"M":{"md":28683.97,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",20,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}}},{"n":"Banquete","cap":40,"pC":1530000,"pM":1050000,"C":{"md":11623.29,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}},"M":{"md":11623.29,"mdDet":[["Limpiador multiuso (metros)",85.69,16.1848],["Lavado de ropa (kg)",7.5,1364.8548]],"min":{"aseo":60,"montaje":120,"tecnica":60}}}]},{"n":"Sala de Juntas","sub":"Espacio ejecutivo","dim":"4,90 × 3,52 m","area":"17,24 m²","alt":"2,67 m","cifHora":3488.83,"montajes":[{"n":"Imperial","cap":10,"pC":580000,"pM":400000,"C":{"md":279.03,"mdDet":[["Limpiador multiuso (metros)",17.24,16.1848]],"min":{"aseo":40,"montaje":0,"tecnica":10}},"M":{"md":279.03,"mdDet":[["Limpiador multiuso (metros)",17.24,16.1848]],"min":{"aseo":40,"montaje":0,"tecnica":10}}}]}],"equipos":[{"n":"Sonido profesional + micrófono de mano","precio":420000,"costo":0},{"n":"Video beam 4600 lm + telón","precio":380000,"costo":0},{"n":"Telón de proyección 240×180 cm","precio":230000,"costo":0},{"n":"Micrófono inalámbrico de mano","precio":160000,"costo":0},{"n":"Micrófono de solapa o diadema","precio":160000,"costo":0},{"n":"Computador portátil","precio":240000,"costo":0},{"n":"Señalizador / apuntador láser","precio":80000,"costo":0}],"ayb":[{"n":"Desayunos","u":"p","nota":"Precio por persona","items":[{"n":"Americano","p":42000},{"n":"Típico santandereano","p":51600},{"n":"Caldo santandereano","p":56400},{"n":"Especial de la casa","p":52800},{"n":"Tostada 6 cereales","p":52800},{"n":"Pan de semillas","p":52800}]},{"n":"Menús ligeros","u":"p","nota":"Por persona · incluye gaseosa","items":[{"n":"Sándwich brioche de pollo","p":43200},{"n":"Crepes de pollo","p":50400},{"n":"Hamburguesa","p":50400},{"n":"Brocheta mixta","p":54000},{"n":"Saltinboca de pollo","p":60000},{"n":"Pollo Maryland","p":60000}]},{"n":"Refrigerios de sal","u":"p","nota":"Por persona · incluyen jugo","items":[{"n":"Empanada pollo/queso o carne + jugo","p":16800},{"n":"Flauta hawaiana o bocadillo y queso + jugo","p":16800},{"n":"Pastel de pollo hojaldrado + jugo","p":21600},{"n":"Arepa rellena de pollo + jugo","p":21600},{"n":"Croissant de pollo, jamón y queso + jugo","p":26400},{"n":"Panne cook de pollo y queso + jugo","p":30000},{"n":"Sándwich brioche de pollo + papa + jugo","p":30000},{"n":"Quesadilla de carne + guacamole + nachos + jugo","p":30000},{"n":"Sándwich italiano + papa chips + jugo","p":33600},{"n":"Croissant stroganoff de lomo fino + jugo","p":36000}]},{"n":"Refrigerios de dulce","u":"p","nota":"Por persona · incluyen agua 300 ml","items":[{"n":"Salpicón con helado de vainilla","p":16800},{"n":"Tostada francesa con queso crema y frutos amarillos","p":18000},{"n":"Donas rellenas (2 und)","p":18000},{"n":"Cuajada con salsa de arequipe","p":21600},{"n":"Pastel gloria de arequipe y queso","p":21600},{"n":"Pancake con arándanos, fresas, arequipe y helado","p":24000},{"n":"Croissant relleno de Nutella","p":26400},{"n":"Parfait de yogurt griego","p":26400},{"n":"Display de frutas con granola y cuajada","p":30000},{"n":"Crepe de Nutella, banano y fresa + helado","p":30000}]},{"n":"Pasabocas","u":"u","nota":"Precio por unidad · mínimo 10 por referencia","items":[{"n":"Cromesquis de pollo con chutney de mango","p":8400},{"n":"Empanada coctelera de carne","p":8400},{"n":"Brocheta de res a la pimienta","p":8400},{"n":"Montadito de arepa con chorizo y melao","p":8400},{"n":"Albóndiga de res rellena de queso azul","p":8400},{"n":"Shot de chicharrón de cerdo y yuca","p":8400},{"n":"Volován de pollo","p":8400},{"n":"Spring roll de carne oreada y guacamole","p":9600},{"n":"Canapé de queso crema, ciruelas y tocineta","p":8400},{"n":"Rollito de jamón serrano y melón","p":8400},{"n":"Shot de ceviche de camarones","p":12000},{"n":"Canapé de salmón y vegetales asados","p":12000},{"n":"Shot de 3 leches","p":8400},{"n":"Aborrajados de bocadillo y queso","p":8400},{"n":"Profiterol de arequipe","p":8400},{"n":"Mousse de chocolates","p":9600}]},{"n":"Tablas de quesos","u":"p","nota":"Por persona · mínimo 20 personas","items":[{"n":"Tabla especial de quesos","p":66000},{"n":"Tabla mixta de queso y charcutería","p":54000}]},{"n":"Entradas","u":"p","nota":"Precio por persona","items":[{"n":"Quiche Lorain de camarones","p":16800},{"n":"Brusqueta con pera al vino","p":16800},{"n":"Crema de jaiba y maíz","p":18000},{"n":"Champiñones rellenos","p":18000},{"n":"Timbal de aguacate","p":21600},{"n":"Spring roll de pepitoria","p":18000},{"n":"Brusqueta tomate balsámico","p":19200},{"n":"Ceviche peruano","p":21600},{"n":"Burrata montada","p":21600}]},{"n":"Platos fuertes · 1 proteína","u":"p","nota":"Por persona · incluyen bebida y postre","items":[{"n":"Miñoneta de cerdo","p":66000},{"n":"Robalo relleno","p":69600},{"n":"Suprema de pollo","p":72000},{"n":"Trucha con camarones","p":72000},{"n":"Beef stroganoff","p":90000},{"n":"Filete de salmón al pesto","p":93600},{"n":"Lomo de res en whisky","p":96000},{"n":"Lomo bourguignon","p":96000}]},{"n":"Platos fuertes · 2 proteínas","u":"p","nota":"Por persona · incluyen bebida y postre","items":[{"n":"Roast beef + milanesa de pollo","p":90000},{"n":"Solomillo de cerdo + medallón de res","p":102000},{"n":"Medallón de res + pechuga","p":102000},{"n":"Posta cartagenera + trucha","p":102000},{"n":"Salmón + lomo de res","p":114000},{"n":"Langostinos + lomo de res","p":116400}]},{"n":"Almuerzos empresariales","u":"p","nota":"Entrada + fuerte + postre + bebida","items":[{"n":"Opción 1 · Milanesa de cerdo","p":57600},{"n":"Opción 2 · Lasaña mixta","p":57600},{"n":"Opción 3 · Pechuga rellena","p":62400},{"n":"Opción 4 · Bistec a caballo","p":62400},{"n":"Opción 5 · Robalo en salsa de maíz","p":62400},{"n":"Opción 6 · Cotoleta de pollo","p":57600}]},{"n":"Platos típicos santandereanos","u":"p","nota":"Precio por persona","items":[{"n":"Mute santandereano","p":69600},{"n":"Mojarra frita","p":66000},{"n":"Mixto parrilla","p":78000},{"n":"Cabro al horno","p":81600},{"n":"Parrilla al carbón","p":84000}]},{"n":"Menús especiales","u":"p","nota":"Precio por persona","items":[{"n":"Menú infantil","p":39600},{"n":"Menú adolescentes","p":54000},{"n":"Mini picada (adolescentes)","p":62400},{"n":"Vegetariano y vegano","p":54000}]},{"n":"Postres","u":"p","nota":"Precio por persona","items":[{"n":"Postre (tiramisú, cheesecake, flan y otros)","p":14400}]},{"n":"Estaciones de café","u":"e","nota":"Precio por estación","items":[{"n":"Estación de café · 25 personas","p":120000},{"n":"Galletas y dulces · 25 personas","p":84000},{"n":"Estación de café · 50 personas","p":192000},{"n":"Galletas y dulces · 50 personas","p":108000}]},{"n":"Bebidas","u":"u","nota":"Precio por unidad","items":[{"n":"Limonada natural o de panela 9 oz","p":6000},{"n":"Naranjada o jugo natural 9 oz","p":6000},{"n":"Gaseosa vaso 9 oz","p":6000},{"n":"Agua botella 600 ml","p":10800},{"n":"Gaseosa PET 400 ml","p":6000},{"n":"Jugo Hit PET 500 ml","p":6000}]},{"n":"Cervezas","u":"u","nota":"Precio por unidad","items":[{"n":"Águila / Light / Poker 330 ml","p":9600},{"n":"Coronita 237 ml","p":9600},{"n":"Corona 355 ml o Stella Artois","p":14400},{"n":"Adicional michelada tradicional","p":6000},{"n":"Adicional michelada mango y cereza","p":9600}]},{"n":"Cócteles","u":"u","nota":"Precio por unidad","items":[{"n":"Cóctel sin licor","p":21600},{"n":"Cóctel con licor","p":33600},{"n":"Tinto de verano","p":21600}]},{"n":"Vinos y espumosos","u":"b","nota":"Precio por botella","items":[{"n":"Livana Sauvignon Blanc","p":156000},{"n":"Cousiño Macul Sauvignon Blanc","p":204000},{"n":"Celia Reserva Chardonnay","p":228000},{"n":"Castillo de Molina Chardonnay","p":252000},{"n":"Livana Carmenere / Cabernet","p":156000},{"n":"Luis Felipe Edwards Carmenere","p":180000},{"n":"Trumpeter Carmenere / Merlot","p":228000},{"n":"Celia Reserva Malbec","p":228000},{"n":"Castillo de Molina Carmenere","p":252000},{"n":"Carpineto Toscano","p":252000},{"n":"JP Chenet Rosé / Blanc","p":216000},{"n":"Cousiño Macul Gris","p":156000},{"n":"Baron de Rotberg Brut","p":156000}]},{"n":"Licores 750 ml","u":"b","nota":"Precio por botella","items":[{"n":"Buchanan's 12 años","p":504000},{"n":"Old Parr 12 años","p":492000},{"n":"Buchanan's Master","p":612000},{"n":"Buchanan's 18 años","p":972000},{"n":"Absolut 700 ml","p":252000},{"n":"Smirnoff Red Label","p":252000},{"n":"Smirnoff Lulo 700 ml","p":192000},{"n":"José Cuervo Reposado","p":312000},{"n":"Olmeca Reposado","p":300000},{"n":"Ron Medellín 3 años","p":180000},{"n":"Ron Viejo de Caldas","p":192000},{"n":"Antioqueño sin azúcar azul","p":180000},{"n":"Aguardiente Amarillo de Manzanares","p":180000}]}],"impoc":8,"aybCosto":35,"d1":30,"d2":50,"d3":70,"x2":2};
+</script>
+<script>window.__hotelEstado="cargando";
+window.__hotelDiagnostico=function(){
+  var e=window.__hotelEstado||"";
+  if(location.protocol==="file:")return "Abriste el archivo desde tu computador. El inicio de sesión solo funciona en el enlace publicado (Netlify).";
+  if(e==="bloqueado")return "El navegador no pudo descargar Firebase (gstatic.com). Desactiva el bloqueador de anuncios o la VPN para este sitio.";
+  if(e==="error-firebase")return "Firebase no aceptó la conexión: "+(window.__hotelDetalle||"revisa la configuración")+".";
+  return "Todavía no hay conexión con Firebase. Recarga la página en unos segundos.";
+};
+setTimeout(function(){if(window.__hotelEstado==="cargando")window.__hotelEstado="bloqueado"},8000);
+</script>
+<script type="module">
+// Conexión con Firebase: Firestore guarda los datos en config/salones2026b; Authentication revisa correo y contraseña.
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyDRjHZ5QTxsUGLUZaHpfJVxWNclNExWoAo",
+  authDomain: "hotel-chicamocha.firebaseapp.com",
+  projectId: "hotel-chicamocha",
+  storageBucket: "hotel-chicamocha.firebasestorage.app",
+  messagingSenderId: "1035604542174",
+  appId: "1:1035604542174:web:36c056ba695e577f3e384f"
+};
+try {
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+  const ref = doc(db, "config", "salones2026b");
+  const api = {
+    userLabel: "Correo",
+    onConfig(cb, onError) { return onSnapshot(ref, s => cb(s.exists() ? s.data() : null), err => { console.error(err); onError && onError(err); }); },
+    saveConfig(d) { return setDoc(ref, d); },
+    signIn(u, p) { return signInWithEmailAndPassword(auth, u, p); },
+    signOut() { return signOut(auth); },
+    onAuth(cb) { return onAuthStateChanged(auth, user => cb(user ? user.email : null)); }
+  };
+  window.__hotelEstado = "ok";
+  window.HotelBackend = api;
+  if (window.__conectarHotel) window.__conectarHotel(api);
+} catch (err) {
+  window.__hotelEstado = "error-firebase";
+  window.__hotelDetalle = err && err.message;
+  console.error(err);
+}
+</script>
+<script>
+(function(){
+  "use strict";
+  // DEF (valores del Excel) se define antes de este script
+  function clone(o){return JSON.parse(JSON.stringify(o))}
+  var cfg=clone(DEF);
+
+  // ================= UTILIDADES =================
+  function $(id){return document.getElementById(id)}
+  function num(v,d){v=Number(v);return isFinite(v)?v:d}
+  function pesos(x){var s=Math.round(Math.abs(x)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");return (x<0?"−":"")+"$"+s}
+  function pct(x){return (x*100).toFixed(1).replace(".",",")+" %"}
+  function nfmt(x){return String(Math.round(x*100)/100).replace(".",",")}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function row(t,v,cls){return '<div'+(cls?' class="'+cls+'"':'')+'><dt>'+t+'</dt><dd>'+v+'</dd></div>'}
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  // Normaliza datos guardados (datos compartidos = no confiables)
+  function sane(d){
+    var c=clone(DEF); if(!d||typeof d!=="object")return c;
+    ["iva","margen","hC","hM","mant","oper","hxPct","maxHx","ppp","cpp","mesPax","mesHoras","mesDia","mesNoche","mesHx","impoc","aybCosto","d1","d2","d3","x2"].forEach(function(k){c[k]=Math.max(0,num(d[k],c[k]))});
+    c.iva=Math.min(c.iva,99);c.margen=Math.min(c.margen,99);c.hC=Math.max(c.hC,0.5);c.hM=Math.max(c.hM,0.5);c.maxHx=Math.min(Math.round(c.maxHx),24);c.mesPax=Math.max(1,c.mesPax);c.x2=Math.max(1,c.x2);["d1","d2","d3","aybCosto"].forEach(function(k){c[k]=Math.min(c[k],100)});c.mesHoras=Math.max(1,c.mesHoras);
+    if(Array.isArray(d.salones)){
+      c.salones=c.salones.map(function(s,i){var x=d.salones[i];if(!x||typeof x!=="object")return s;
+        s.n=String(x.n||s.n).slice(0,60);s.cifHora=Math.max(0,num(x.cifHora,s.cifHora));
+        if(Array.isArray(x.montajes))s.montajes=s.montajes.map(function(m,k){var y=x.montajes[k];if(!y||typeof y!=="object")return m;
+          m.cap=Math.max(0,Math.round(num(y.cap,m.cap)));m.pC=Math.max(0,num(y.pC,m.pC));m.pM=Math.max(0,num(y.pM,m.pM));
+          ["C","M"].forEach(function(j){var z=y[j];if(!z||typeof z!=="object")return;
+            if(Array.isArray(z.mdDet))m[j].mdDet.forEach(function(d,i){var y=z.mdDet[i];if(Array.isArray(y)&&y.length>=3){d[1]=Math.max(0,num(y[1],d[1]));d[2]=Math.max(0,num(y[2],d[2]))}});
+            if(z.min&&typeof z.min==="object")Object.keys(m[j].min).concat(["aseo","montaje","tecnica","operario","mesero"]).forEach(function(p){
+              if(z.min[p]!==undefined)m[j].min[p]=Math.max(0,num(z.min[p],m[j].min[p]||0))});
+          });
+          return m});
+        return s});
+    }
+    if(Array.isArray(d.ayb))c.ayb.forEach(function(cat,i){var x=d.ayb[i];if(!x||!Array.isArray(x.items))return;
+      cat.items.forEach(function(it,k){var y=x.items[k];if(y&&typeof y==="object")it.p=Math.max(0,num(y.p,it.p))})});
+    if(Array.isArray(d.equipos))c.equipos=c.equipos.map(function(e,i){var x=d.equipos[i];if(!x)return e;
+      return {n:String(x.n||e.n).slice(0,60),precio:Math.max(0,num(x.precio,e.precio)),costo:Math.max(0,num(x.costo,e.costo))}});
+    return c;
+  }
+
+  // ================= CÁLCULO =================
+  var MANT=["aseo","montaje","tecnica"],OPER=["operario","mesero"];
+  var NOMBRE={aseo:"Aseo",montaje:"Montaje",tecnica:"Adecuación técnica",operario:"Operario",mesero:"Mesero"};
+  function minSum(mn,keys){return keys.reduce(function(a,k){return a+(mn[k]||0)},0)}
+  function costoBase(s,m,j){
+    var x=m[j],h=j==="C"?cfg.hC:cfg.hM;
+    var md=x.mdDet.reduce(function(a,d){return a+d[1]*d[2]},0); x.md=md; var modM=cfg.mant*minSum(x.min,MANT), modO=cfg.oper/60*minSum(x.min,OPER), cif=h*s.cifHora;
+    return {md:md,modM:modM,modO:modO,mod:modM+modO,cif:cif,horas:h,total:md+modM+modO+cif};
+  }
+  function meseros(pax){return Math.ceil(pax/cfg.mesPax)}
+  function tramo(ayb,precio){
+    if(!(ayb>0))return {k:0,pct:0};
+    if(ayb<precio)return {k:1,pct:cfg.d1};
+    if(ayb<precio*cfg.x2)return {k:2,pct:cfg.d2};
+    return {k:3,pct:cfg.d3};
+  }
+  function calc(s,m,j,pax,hx,eqSel,mes,ayb){
+    ayb=ayb||0;
+    var b=costoBase(s,m,j);
+    var nM=mes&&mes!=="no"?meseros(pax):0;
+    var pMes=nM*((mes==="noc"?cfg.mesNoche:cfg.mesDia)+hx*cfg.mesHx), cMes=0;
+    var lista=j==="C"?m.pC:m.pM, tr=tramo(ayb,lista), desc=lista*tr.pct/100, precio=lista-desc;
+    var valorHora=m.pC/cfg.hC;
+    var pHx=hx*valorHora*cfg.hxPct/100, cHx=hx*s.cifHora;
+    var pPers=pax*cfg.ppp, cPers=pax*cfg.cpp;
+    var pEq=0,cEq=0;(eqSel||[]).forEach(function(i){var e=cfg.equipos[i];if(e){pEq+=e.precio;cEq+=e.costo}});
+    var clienteSal=precio+pHx+pPers+pEq+pMes, iva=clienteSal*cfg.iva/100, ingresoSal=clienteSal-iva;
+    var costoSal=b.total+cHx+cPers+cEq+cMes, uSal=ingresoSal-costoSal;
+    var ingAyb=ayb/(1+cfg.impoc/100), impo=ayb-ingAyb, cAyb=ingAyb*cfg.aybCosto/100;
+    var cliente=clienteSal+ayb, ingreso=ingresoSal+ingAyb, costo=costoSal+cAyb, u=ingreso-costo;
+    var sugSin=costoSal/(1-cfg.margen/100), sugCon=sugSin/(1-cfg.iva/100);
+    return {lista:lista,tr:tr,desc:desc,clienteSal:clienteSal,ingresoSal:ingresoSal,costoSal:costoSal,uSal:uSal,mSal:ingresoSal?uSal/ingresoSal:0,
+      ayb:ayb,ingAyb:ingAyb,impo:impo,cAyb:cAyb,b:b,nM:nM,pMes:pMes,cMes:cMes,precio:precio,pHx:pHx,cHx:cHx,pPers:pPers,cPers:cPers,pEq:pEq,cEq:cEq,cliente:cliente,iva:iva,ingreso:ingreso,
+      costo:costo,util:u,margen:ingreso?u/ingreso:0,ok:u>0,sugSin:sugSin,sugCon:sugCon,minCliente:costoSal/(1-cfg.iva/100)};
+  }
+
+  // ================= ESTADO DEL SIMULADOR =================
+  var st={s:0,m:0,j:"C",pax:50,hx:0,eq:[],mes:"no",ayb:{}};
+  try{var sv=JSON.parse(store("rsal26")||"null");if(sv){st.s=sv.s|0;st.m=sv.m|0;st.j=sv.j==="M"?"M":"C";st.pax=Math.max(1,sv.pax|0)||50;st.hx=Math.max(0,sv.hx|0);st.eq=Array.isArray(sv.eq)?sv.eq.filter(function(i){return typeof i==="number"}):[];st.mes=["no","dia","noc"].indexOf(sv.mes)>=0?sv.mes:"no";
+    if(sv.ayb&&typeof sv.ayb==="object")Object.keys(sv.ayb).forEach(function(k){var v=Math.max(0,Math.round(num(sv.ayb[k],0)));if(v&&/^\d+-\d+$/.test(k))st.ayb[k]=v})}}catch(e){}
+  function save(){store("rsal26",JSON.stringify(st))}
+  function cur(){if(st.s>=cfg.salones.length)st.s=0;var s=cfg.salones[st.s];if(st.m>=s.montajes.length)st.m=0;return {s:s,m:s.montajes[st.m]}}
+
+  var ICON={
+    "Auditorio":'<rect x="9" y="1" width="12" height="2"/>'+[5,9,13,17].map(function(y){return [4,8,12,16,20,24].map(function(x){return '<rect x="'+x+'" y="'+y+'" width="3" height="3"/>'}).join("")}).join(""),
+    "Aula":'<rect x="11" y="1" width="8" height="2"/>'+[5,11,17].map(function(y){return '<rect x="3" y="'+y+'" width="10" height="2"/><rect x="17" y="'+y+'" width="10" height="2"/><rect x="4" y="'+(y+2.5)+'" width="2" height="2"/><rect x="8" y="'+(y+2.5)+'" width="2" height="2"/><rect x="18" y="'+(y+2.5)+'" width="2" height="2"/><rect x="22" y="'+(y+2.5)+'" width="2" height="2"/>'}).join(""),
+    "Espina":'<rect x="11" y="1" width="8" height="2"/>'+[6,12,18].map(function(y){return '<rect x="3" y="'+y+'" width="10" height="2.4" transform="rotate(12 8 '+y+')"/><rect x="17" y="'+y+'" width="10" height="2.4" transform="rotate(-12 22 '+y+')"/>'}).join(""),
+    "Tipo U":'<path d="M4 4h4v10h14V4h4v14H4z"/><rect x="1" y="5" width="2" height="2"/><rect x="1" y="10" width="2" height="2"/><rect x="27" y="5" width="2" height="2"/><rect x="27" y="10" width="2" height="2"/><rect x="10" y="19" width="2" height="2"/><rect x="18" y="19" width="2" height="2"/>',
+    "Imperial":'<rect x="4" y="8" width="22" height="6" rx="1"/>'+[6,10,14,18,22].map(function(x){return '<rect x="'+x+'" y="4" width="2" height="2"/><rect x="'+x+'" y="16" width="2" height="2"/>'}).join("")+'<rect x="1" y="10" width="2" height="2"/><rect x="27" y="10" width="2" height="2"/>',
+    "Banquete":'<circle cx="8" cy="11" r="4"/><circle cx="22" cy="11" r="4"/>'+[[8,4],[8,18],[2,11],[14,11],[22,4],[22,18],[16,11],[28,11]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.4"/>'}).join(""),
+    "Cóctel":'<path d="M9 2h12l-6 8z"/><rect x="14" y="10" width="2" height="8"/><rect x="10" y="18" width="10" height="2"/>'
+  };
+  function icono(n){return '<svg viewBox="0 0 30 22" fill="currentColor" aria-hidden="true">'+(ICON[n]||ICON["Imperial"])+'</svg>'}
+  function buildSalones(){
+    var el=$("salones");el.innerHTML="";
+    cfg.salones.forEach(function(s,i){
+      var b=document.createElement("button");b.type="button";b.className="sal";b.id="sal-"+i;
+      b.innerHTML='<span class="s"></span><span class="n"></span><span class="p"><span class="m"><small>Media</small><span></span></span><span class="c"><small>Completa</small><span></span></span></span>';
+      b.addEventListener("click",function(){var prev=cfg.salones[st.s].montajes[st.m].n;st.s=i;
+        var k=cfg.salones[i].montajes.findIndex(function(m){return m.n===prev});st.m=k<0?0:k;render()});
+      el.appendChild(b);
+    });
+  }
+  function paintSalones(){
+    cfg.salones.forEach(function(x,i){var b=$("sal-"+i);b.setAttribute("aria-pressed",i===st.s);
+      b.querySelector(".s").textContent=x.sub||"";b.querySelector(".n").textContent=x.n;
+      b.querySelector(".m span").textContent=pesos(x.montajes[0].pM);b.querySelector(".c span").textContent=pesos(x.montajes[0].pC)});
+  }
+  function buildMontajes(){
+    var el=$("montajes"),s=cur().s;el.innerHTML="";
+    s.montajes.forEach(function(m,i){
+      var b=document.createElement("button");b.type="button";b.className="tile";b.setAttribute("aria-pressed",i===st.m);
+      b.innerHTML=icono(m.n)+'<b class="num">'+(m.cap||"—")+'</b><span></span>';b.lastChild.textContent=m.n;
+      b.setAttribute("aria-label",m.n+", "+(m.cap||"sin dato de")+" personas");
+      b.addEventListener("click",function(){st.m=i;render()});el.appendChild(b);
+    });
+  }
+  function paintFicha(s){
+    $("f-nombre").textContent=s.n;$("f-sub").textContent=s.sub||"";
+    $("f-pm").textContent=pesos(s.montajes[0].pM);$("f-pc").textContent=pesos(s.montajes[0].pC);
+    var items=[];if(s.dim)items.push(["Dimensiones",s.dim]);if(s.area)items.push(["Área",s.area]);if(s.alt)items.push(["Altura",s.alt]);
+    items.push(["Capacidad máx.",Math.max.apply(null,s.montajes.map(function(m){return m.cap||0}))+" personas"]);
+    var el=$("f-dims");el.innerHTML="";
+    items.forEach(function(it){var d=document.createElement("div"),a=document.createElement("span"),b=document.createElement("b");a.textContent=it[0];b.textContent=it[1];d.appendChild(a);d.appendChild(b);el.appendChild(d)});
+  }
+  var UNI={p:"por persona",u:"c/u",b:"botella",e:"estación"};
+  function aybTotal(){var t=0;Object.keys(st.ayb).forEach(function(k){var a=k.split("-"),c=cfg.ayb[+a[0]],it=c&&c.items[+a[1]];if(it)t+=it.p*st.ayb[k]});return t}
+  function catTotal(i){var t=0;cfg.ayb[i].items.forEach(function(it,k){t+=it.p*(st.ayb[i+"-"+k]||0)});return t}
+  function setQty(key,v){v=Math.max(0,Math.round(num(v,0)));if(v)st.ayb[key]=v;else delete st.ayb[key];render()}
+  function buildAyb(){
+    var el=$("ayb-cats");el.innerHTML="";
+    cfg.ayb.forEach(function(c,i){
+      var d=document.createElement("details");d.className="cat";d.id="cat-"+i;
+      var sm=document.createElement("summary");
+      sm.innerHTML='<span class="cn"></span><span class="cnota"></span><span class="csum" id="csum-'+i+'"></span>';
+      sm.children[0].textContent=c.n;sm.children[1].textContent=c.nota;d.appendChild(sm);
+      var box=document.createElement("div");box.className="items";
+      c.items.forEach(function(it,k){
+        var key=i+"-"+k,row=document.createElement("div");row.className="item";row.id="it-"+key;
+        var n=document.createElement("span");n.className="in-n";n.textContent=it.n;
+        var pr=document.createElement("span");pr.className="in-p";pr.id="ip-"+key;
+        var q=document.createElement("span");q.className="qty";
+        var inp=document.createElement("input");inp.type="number";inp.min="0";inp.step="1";inp.id="q-"+key;inp.setAttribute("aria-label","Cantidad de "+it.n);inp.placeholder="0";
+        inp.addEventListener("change",function(){setQty(key,inp.value)});
+        if(c.u==="p"){var x=document.createElement("button");x.type="button";x.className="x";x.textContent="× personas";
+          x.addEventListener("click",function(){setQty(key,st.pax)});q.appendChild(x)}
+        q.appendChild(inp);row.appendChild(n);row.appendChild(q);row.appendChild(pr);box.appendChild(row);
+      });
+      d.appendChild(box);el.appendChild(d);
+    });
+  }
+  function paintAyb(precioLista){
+    cfg.ayb.forEach(function(c,i){
+      var t=catTotal(i);$("csum-"+i).textContent=t?pesos(t):"";
+      c.items.forEach(function(it,k){var key=i+"-"+k,q=st.ayb[key]||0,inp=$("q-"+key);
+        if(document.activeElement!==inp)inp.value=q||"";
+        $("ip-"+key).textContent=pesos(it.p)+" "+UNI[c.u]+(q?" · "+pesos(it.p*q):"");
+        $("it-"+key).classList.toggle("has",!!q)});
+    });
+    var tot=aybTotal(),tr=tramo(tot,precioLista);
+    $("ayb-total").textContent=pesos(tot);
+    $("ayb-ratio").textContent=precioLista?(Math.round(tot/precioLista*100)+" %"):"—";
+    $("ayb-desc").textContent=nfmt(tr.pct)+" %";
+    var T=[["Sin consumo","0 %",0],["Menor al salón",nfmt(cfg.d1)+" %",1],["Igual al salón",nfmt(cfg.d2)+" %",2],[nfmt(cfg.x2)+" veces o más",nfmt(cfg.d3)+" %",3]],h="";
+    var lim=["$0",pesos(1)+" a "+pesos(precioLista-1),pesos(precioLista)+" a "+pesos(precioLista*cfg.x2-1),pesos(precioLista*cfg.x2)+" o más"];
+    T.forEach(function(t,k){h+='<div class="tier'+(tr.k===t[2]?" on":"")+'"><b>'+t[1]+'</b><span>'+t[0]+'</span><span>'+lim[k]+'</span></div>'});
+    $("ayb-tiers").innerHTML=h;
+  }
+  $("ayb-clear").addEventListener("click",function(){st.ayb={};render()});
+  function buildEquipos(){
+    var el=$("eq-list");el.innerHTML="";
+    cfg.equipos.forEach(function(e,i){
+      var l=document.createElement("label");var c=document.createElement("input");c.type="checkbox";c.id="eq-"+i;c.checked=st.eq.indexOf(i)>=0;
+      c.addEventListener("change",function(){var k=st.eq.indexOf(i);if(c.checked&&k<0)st.eq.push(i);if(!c.checked&&k>=0)st.eq.splice(k,1);render()});
+      var t=document.createElement("span");t.textContent=e.n;var p=document.createElement("b");p.textContent=pesos(e.precio);
+      l.appendChild(c);l.appendChild(t);l.appendChild(p);el.appendChild(l);
+    });
+  }
+  $("j-c").addEventListener("click",function(){st.j="C";render()});
+  ["no","dia","noc"].forEach(function(k){$("m-"+k).addEventListener("click",function(){st.mes=k;render()})});
+  $("j-m").addEventListener("click",function(){st.j="M";render()});
+  $("p-menos").addEventListener("click",function(){if(st.pax>1){st.pax--;render()}});
+  $("p-mas").addEventListener("click",function(){st.pax++;render()});
+  $("pax").addEventListener("change",function(){var v=Math.round(num($("pax").value,st.pax));st.pax=Math.max(1,Math.min(v,5000));render()});
+  $("h-menos").addEventListener("click",function(){if(st.hx>0){st.hx--;render()}});
+  $("h-mas").addEventListener("click",function(){if(st.hx<cfg.maxHx){st.hx++;render()}});
+
+  function chart(s){
+    var W=720,H=250,L=52,R=12,T=16,B=46,n=s.montajes.length;
+    var vals=s.montajes.map(function(m){return calc(s,m,st.j,Math.min(st.pax,m.cap||st.pax),0,[],"no",aybTotal()).mSal});
+    var mn=Math.min(0,Math.min.apply(null,vals)),mx=Math.max(1,Math.max.apply(null,vals));
+    mn=Math.floor(mn*4)/4;mx=Math.ceil(mx*4)/4;
+    function y(v){return T+(mx-v)/(mx-mn)*(H-T-B)}
+    var bw=(W-L-R)/Math.max(n,1),svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Margen por montaje">';
+    for(var g=mn;g<=mx+1e-9;g+=0.25){
+      svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="var(--line)" stroke-width="'+(Math.abs(g)<1e-9?1.5:0.6)+'"/>';
+      svg+='<text x="'+(L-8)+'" y="'+(y(g)+4)+'" text-anchor="end">'+Math.round(g*100)+' %</text>';
+    }
+    vals.forEach(function(v,i){
+      var x=L+i*bw+bw*0.2,w=bw*0.6,y0=y(0),yv=y(v),sel=i===st.m;
+      svg+='<rect x="'+x+'" y="'+Math.min(y0,yv)+'" width="'+w+'" height="'+Math.max(Math.abs(yv-y0),1)+'" rx="2" fill="'+(v<=0?"var(--bad)":sel?"var(--navy)":"var(--slate)")+'" fill-opacity="'+(sel?1:0.55)+'"/>';
+      svg+='<text x="'+(x+w/2)+'" y="'+(Math.min(y0,yv)-6)+'" text-anchor="middle" style="fill:var(--ink);font-weight:'+(sel?700:500)+'">'+Math.round(v*100)+' %</text>';
+      var lab=s.montajes[i].n.length>11?s.montajes[i].n.slice(0,10)+"…":s.montajes[i].n;
+      svg+='<text x="'+(x+w/2)+'" y="'+(H-24)+'" text-anchor="middle"'+(sel?' style="fill:var(--ink);font-weight:700"':'')+'>'+esc(lab)+'</text>';
+    });
+    var yo=y(cfg.margen/100);
+    svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yo+'" y2="'+yo+'" stroke="var(--gold-ink)" stroke-dasharray="5 4" stroke-width="1.4"/>';
+    $("chart").innerHTML=svg+"</svg>";
+  }
+
+  function render(){
+    if($("salones").children.length!==cfg.salones.length)buildSalones();
+    var c=cur(),s=c.s,m=c.m;
+    paintSalones();paintFicha(s);buildMontajes();
+    $("st-sal").textContent=cfg.salones.filter(function(x){return !/^Liévano \d/.test(x.n)}).length;
+    $("st-pax").textContent=Math.max.apply(null,cfg.salones.map(function(x){return Math.max.apply(null,x.montajes.map(function(k){return k.cap||0}))}));
+    if($("eq-list").children.length!==cfg.equipos.length)buildEquipos();
+    if($("ayb-cats").children.length!==cfg.ayb.length)buildAyb();
+    var AYB=aybTotal();paintAyb(st.j==="C"?m.pC:m.pM);
+    cfg.equipos.forEach(function(e,i){var l=$("eq-"+i);if(l){l.checked=st.eq.indexOf(i)>=0;l.nextSibling.textContent=e.n;l.nextSibling.nextSibling.textContent=pesos(e.precio)}});
+    st.eq=st.eq.filter(function(i){return i<cfg.equipos.length});
+    if(st.hx>cfg.maxHx)st.hx=cfg.maxHx;
+    $("j-c").setAttribute("aria-pressed",st.j==="C");$("j-m").setAttribute("aria-pressed",st.j==="M");
+    $("j-c").textContent="Completa · "+nfmt(cfg.hC)+" h";$("j-m").textContent="Media · "+nfmt(cfg.hM)+" h";
+    ["no","dia","noc"].forEach(function(k){$("m-"+k).setAttribute("aria-pressed",st.mes===k)});
+    $("mes-hint").textContent="1 mesero por cada "+nfmt(cfg.mesPax)+" personas · turno "+nfmt(cfg.mesHoras)+" h · diurno "+pesos(cfg.mesDia)+" · nocturno/dominical "+pesos(cfg.mesNoche);
+    $("pax").value=st.pax;$("hx").textContent=st.hx;
+
+    var r=calc(s,m,st.j,st.pax,st.hx,st.eq,st.mes,AYB);
+    $("r-titulo").textContent=s.n+" · "+m.n+" · jornada "+(st.j==="C"?"completa":"media")+" · "+st.pax+" persona"+(st.pax>1?"s":"");
+    var b=$("r-badge");b.textContent=r.ok?(r.margen>=cfg.margen/100?"Rentable · cumple el objetivo":"Rentable"):"No rentable";b.className="badge "+(r.ok?"ok":"no");
+    $("r-util").textContent=pesos(r.util);$("r-margen").textContent=pct(r.margen);
+    $("r-sug").textContent=(r.ayb?"Incluye "+pesos(r.ayb)+" de alimentos y bebidas. ":"")+"Precio sugerido del salón para un margen de "+nfmt(cfg.margen)+" %: "+pesos(r.sugCon)+" (con IVA)";
+    var sc=$("salon-check");sc.className="salon-check"+(r.uSal>0?"":" no");
+    $("sc-badge").textContent=r.uSal>0?"El salón sigue siendo rentable":"El salón deja de ser rentable";$("sc-badge").className="badge2"+(r.uSal>0?"":" no");
+    $("sc-t").textContent="Solo el salón"+(r.desc?", con "+nfmt(r.tr.pct)+" % de descuento: "+pesos(r.precio)+" en lugar de "+pesos(r.lista):", sin descuento: "+pesos(r.lista));
+    $("sc-d").textContent="Ingreso del salón sin IVA "+pesos(r.ingresoSal)+" − costo del salón "+pesos(r.costoSal);
+    $("sc-u").textContent=pesos(r.uSal);$("sc-m").textContent="margen del salón "+pct(r.mSal);
+    var w=$("r-warn");
+    if(m.cap&&st.pax>m.cap){w.hidden=false;w.textContent="Supera la capacidad del montaje ("+m.cap+" personas). Elige otro montaje u otro salón.";}
+    else if(!m.cap){w.hidden=false;w.textContent="Este montaje no tiene capacidad registrada en el Excel.";}
+    else w.hidden=true;
+    var dl='';
+    dl+=row("Jornada "+(st.j==="C"?"completa":"media"),pesos(r.lista));
+    if(r.desc)dl+=row("Descuento por consumo AyB ("+nfmt(r.tr.pct)+" %)","−"+pesos(r.desc));
+    if(st.hx)dl+=row("Horas extra ("+st.hx+" h)",pesos(r.pHx));
+    if(r.pPers)dl+=row("Personas ("+st.pax+" × "+pesos(cfg.ppp)+")",pesos(r.pPers));
+    if(st.eq.length)dl+=row("Equipos ("+st.eq.length+")",pesos(r.pEq));
+    if(r.nM)dl+=row("Meseros ("+r.nM+" × turno "+(st.mes==="noc"?"nocturno":"diurno")+(st.hx?" + "+st.hx+" h extra":"")+")",pesos(r.pMes));
+    if(r.ayb)dl+=row("Alimentos y bebidas",pesos(r.ayb));
+    dl+=row("El cliente paga",pesos(r.cliente),"tot");
+    dl+=row("IVA del salón ("+nfmt(cfg.iva)+" %)","−"+pesos(r.iva));
+    if(r.ayb)dl+=row("Impuesto al consumo AyB ("+nfmt(cfg.impoc)+" %)","−"+pesos(r.impo));
+    dl+=row("Ingreso para el hotel",pesos(r.ingreso),"tot");
+    dl+=row("Material directo del salón",pesos(r.b.md));
+    dl+=row("Mano de obra directa",pesos(r.b.mod));
+    dl+=row("Costos indirectos ("+nfmt(r.b.horas)+" h)",pesos(r.b.cif));
+    if(st.hx)dl+=row("Costo horas extra",pesos(r.cHx));
+    if(r.cPers)dl+=row("Costo por personas",pesos(r.cPers));
+    if(r.cEq)dl+=row("Costo equipos",pesos(r.cEq));
+    if(r.ayb)dl+=row("Costo de AyB ("+nfmt(cfg.aybCosto)+" % del ingreso)",pesos(r.cAyb));
+    dl+=row("Costo total para el hotel",pesos(r.costo),"tot");
+    $("r-dl").innerHTML=dl;
+
+    $("l-cap").textContent=m.cap||"—";
+    $("l-cap-t").textContent=m.cap?"capacidad máxima del montaje "+m.n.toLowerCase()+" · ocupación "+Math.round(st.pax/m.cap*100)+" %":"capacidad no registrada en el Excel";
+    $("l-pp").textContent=pesos(r.cliente/st.pax);
+    $("l-mes").textContent=meseros(st.pax);
+    $("l-mes-t").textContent="meseros para "+st.pax+" personas (1 por cada "+nfmt(cfg.mesPax)+")"+(r.nM?" · incluidos en el precio":" · no incluidos");
+    $("l-pp-t").textContent="lo que sale por persona con "+st.pax+" asistente"+(st.pax>1?"s":"")+(m.cap?" · con el salón lleno: "+pesos(calc(s,m,st.j,m.cap,st.hx,st.eq,st.mes,AYB).cliente/m.cap):"");
+    $("l-min").textContent=pesos(r.minCliente);
+    var pm=cfg.ppp*(1-cfg.iva/100)-cfg.cpp;
+    $("l-min-t").textContent="precio mínimo (con IVA) para no perder"+(cfg.ppp||cfg.cpp?(pm>=0?" · cada persona suma "+pesos(pm)+" de utilidad":" · cada persona resta "+pesos(-pm)+" de utilidad"):" · el número de personas no cambia el costo");
+
+    $("lg-obj").textContent="Margen objetivo ("+nfmt(cfg.margen)+" %)";
+    $("chart-tag").textContent=s.n+" · jornada "+(st.j==="C"?"completa":"media")+(r.desc?" · descuento "+nfmt(r.tr.pct)+" %":"");
+    chart(s);
+    var t="";s.montajes.forEach(function(x,i){var q=calc(s,x,st.j,Math.min(st.pax,x.cap||st.pax),0,[],"no",AYB);q.cliente=q.clienteSal;q.ingreso=q.ingresoSal;q.costo=q.costoSal;q.util=q.uSal;q.margen=q.mSal;
+      t+='<tr'+(i===st.m?' class="sel"':'')+'><td>'+esc(x.n)+'</td><td>'+(x.cap||"—")+'</td><td>'+pesos(q.cliente)+'</td><td>'+pesos(q.ingreso)+'</td><td>'+pesos(q.costo)+'</td><td'+(q.util<0?' class="neg"':'')+'>'+pesos(q.util)+'</td><td>'+pct(q.margen)+'</td><td>'+pesos(q.sugCon)+'</td></tr>'});
+    $("cmp").innerHTML=t;
+
+    var x=m[st.j],md="";x.mdDet.forEach(function(d){md+=row(esc(d[0])+" ("+nfmt(d[1])+" × "+pesos(d[2])+")",pesos(d[1]*d[2]))});
+    $("d-md").innerHTML=md+row("Total",pesos(x.md),"tot");
+    var mod="";MANT.concat(OPER).forEach(function(k){var v=x.min[k]||0;if(v){var tar=MANT.indexOf(k)>=0?cfg.mant:cfg.oper/60;mod+=row(NOMBRE[k]+" ("+nfmt(v)+" min × "+pesos(tar)+")",pesos(v*tar))}});
+    $("d-mod").innerHTML=mod+row("Total",pesos(r.b.mod),"tot");
+    $("d-cif").innerHTML=row("Jornada: "+nfmt(r.b.horas)+" h × "+pesos(s.cifHora)+" por hora",pesos(r.b.cif))+(st.hx?row("Horas extra: "+st.hx+" h × "+pesos(s.cifHora),pesos(r.cHx)):"")+row("Total",pesos(r.b.cif+r.cHx),"tot");
+    $("d-pre").innerHTML=row("Precio media jornada",pesos(m.pM))+row("Precio jornada completa",pesos(m.pC))+(r.desc?row("Descuento por AyB ("+nfmt(r.tr.pct)+" %)","−"+pesos(r.desc)):"")+row("Valor hora (completa ÷ "+nfmt(cfg.hC)+" h)",pesos(m.pC/cfg.hC))+row("Hora extra ("+nfmt(cfg.hxPct)+" % del valor hora)",pesos(m.pC/cfg.hC*cfg.hxPct/100));
+    $("d-nota").textContent="Costo = material directo + mano de obra (minutos × costo por minuto) + costos indirectos (horas × CIF por hora del salón). Ingreso = lo que paga el cliente − IVA ("+nfmt(cfg.iva)+" %). Margen = utilidad ÷ ingreso. Precio sugerido = costo ÷ (1 − "+nfmt(cfg.margen)+" %), y luego se le suma el IVA. Las horas extra cuestan el CIF por hora del salón y se cobran al "+nfmt(cfg.hxPct)+" % del valor hora de la jornada completa. Meseros: 1 por cada "+nfmt(cfg.mesPax)+" personas; se suman a lo que paga el cliente y no se les asigna costo. Descuento del salón según el consumo de alimentos y bebidas: sin consumo 0 %; menor al valor del salón "+nfmt(cfg.d1)+" %; igual o mayor "+nfmt(cfg.d2)+" %; "+nfmt(cfg.x2)+" veces o más "+nfmt(cfg.d3)+" %. AyB: el ingreso es el consumo sin el impuesto al consumo ("+nfmt(cfg.impoc)+" %) y su costo se estima en "+nfmt(cfg.aybCosto)+" % de ese ingreso.";
+    var sel=st.eq.length;$("eq-sum").textContent=sel?"· "+sel+" seleccionado"+(sel>1?"s":"")+" ("+pesos(r.pEq)+")":"· ninguno seleccionado";
+    save();
+    if(!$("admin-panel").hidden)paintAdminCosts();
+  }
+
+  // ================= PANEL DE ADMINISTRACIÓN =================
+  var GEN={"g-iva":"iva","g-margen":"margen","g-hc":"hC","g-hm":"hM","g-mant":"mant","g-oper":"oper","g-hx":"hxPct","g-maxhx":"maxHx","g-ppp":"ppp","g-cpp":"cpp","g-mpax":"mesPax","g-mh":"mesHoras","g-mdia":"mesDia","g-mnoc":"mesNoche","g-mhx":"mesHx","g-d1":"d1","g-d2":"d2","g-d3":"d3","g-x2":"x2","g-imp":"impoc","g-ayc":"aybCosto"};
+  var ad={s:0,m:0,j:"C"},dirty=false;
+  function fillForm(){
+    for(var id in GEN)$(id).value=cfg[GEN[id]];
+    var sel=$("a-salon");sel.innerHTML="";cfg.salones.forEach(function(s,i){var o=document.createElement("option");o.value=i;o.textContent=s.n;sel.appendChild(o)});
+    sel.value=ad.s;fillSalon();
+    var ta=$("a-ayb");ta.innerHTML="";
+    cfg.ayb.forEach(function(c,i){c.items.forEach(function(it,k){var tr=document.createElement("tr");
+      tr.innerHTML='<td></td><td></td><td><input type="number" min="0" step="any" data-ay="'+i+'-'+k+'" id="aa-'+i+'-'+k+'" aria-label="Precio"></td>';
+      tr.children[0].textContent=k?"":c.n;tr.children[1].textContent=it.n;ta.appendChild(tr);$("aa-"+i+"-"+k).value=it.p})});
+    var tb=$("a-eq");tb.innerHTML="";
+    cfg.equipos.forEach(function(e,i){var tr=document.createElement("tr");
+      tr.innerHTML='<td><input type="text" data-eq="'+i+'" data-k="n" id="ae-n-'+i+'" aria-label="Equipo"></td><td><input type="number" min="0" step="any" data-eq="'+i+'" data-k="precio" id="ae-p-'+i+'" aria-label="Precio"></td><td><input type="number" min="0" step="any" data-eq="'+i+'" data-k="costo" id="ae-c-'+i+'" aria-label="Costo"></td>';
+      tb.appendChild(tr);$("ae-n-"+i).value=e.n;$("ae-p-"+i).value=e.precio;$("ae-c-"+i).value=e.costo});
+  }
+  function fillSalon(){
+    var s=cfg.salones[ad.s];if(ad.m>=s.montajes.length)ad.m=0;
+    $("a-pm").value=s.montajes[0].pM;$("a-pc").value=s.montajes[0].pC;
+    var tb=$("a-rows");tb.innerHTML="";
+    s.montajes.forEach(function(m,i){var tr=document.createElement("tr");if(i===ad.m)tr.className="rowsel";
+      tr.innerHTML='<td></td><td><input type="number" min="0" step="any" data-m="'+i+'" data-k="cap" id="am-cap-'+i+'" aria-label="Capacidad"></td><td class="r" id="am-cm-'+i+'"></td><td class="r" id="am-cc-'+i+'"></td><td></td>';
+      tr.children[0].textContent=m.n;
+      var b=document.createElement("button");b.type="button";b.className="btn sm"+(i===ad.m?" solid":"");b.textContent=i===ad.m?"Editando":"Editar costos";
+      b.addEventListener("click",function(){ad.m=i;fillSalon();$("a-edit").scrollIntoView({behavior:"smooth",block:"start"})});
+      tr.children[4].appendChild(b);tb.appendChild(tr);$("am-cap-"+i).value=m.cap;
+    });
+    fillEditor();
+  }
+  function fillEditor(){
+    var s=cfg.salones[ad.s],m=s.montajes[ad.m],x=m[ad.j];
+    $("e-tit").textContent=s.n+" · "+m.n+" · "+(ad.j==="C"?"jornada completa":"media jornada");
+    $("a-jc").setAttribute("aria-pressed",ad.j==="C");$("a-jm").setAttribute("aria-pressed",ad.j==="M");
+    var tb=$("e-md");tb.innerHTML="";
+    x.mdDet.forEach(function(d,i){var tr=document.createElement("tr");
+      tr.innerHTML='<td></td><td><input type="number" min="0" step="any" data-md="'+i+'" data-f="q" id="emq-'+i+'" aria-label="Cantidad"></td><td><input type="number" min="0" step="any" data-md="'+i+'" data-f="p" id="emp-'+i+'" aria-label="Precio unitario"></td><td class="r" id="emt-'+i+'"></td>';
+      tr.children[0].textContent=d[0];tb.appendChild(tr);$("emq-"+i).value=d[1];$("emp-"+i).value=d[2]});
+    var tm=$("e-mod");tm.innerHTML="";
+    MANT.concat(OPER).forEach(function(k){var tr=document.createElement("tr");
+      tr.innerHTML='<td>'+NOMBRE[k]+'</td><td><input type="number" min="0" step="any" data-min="'+k+'" id="emin-'+k+'" aria-label="Minutos de '+NOMBRE[k]+'"></td><td class="r" id="ecm-'+k+'"></td><td class="r" id="emm-'+k+'"></td>';
+      tm.appendChild(tr);$("emin-"+k).value=x.min[k]||0});
+    $("e-mant").value=cfg.mant;$("e-oper").value=cfg.oper;$("e-cif").value=s.cifHora;
+    $("e-horas").value=ad.j==="C"?cfg.hC:cfg.hM;$("e-horas-l").textContent="Horas de la "+(ad.j==="C"?"jornada completa":"media jornada");
+    paintAdminCosts();
+  }
+  function paintAdminCosts(){
+    var s=cfg.salones[ad.s];
+    s.montajes.forEach(function(m,i){var a=$("am-cm-"+i),b=$("am-cc-"+i);if(a)a.textContent=pesos(costoBase(s,m,"M").total);if(b)b.textContent=pesos(costoBase(s,m,"C").total)});
+    var m=s.montajes[ad.m];if(!m||!$("e-md"))return;
+    var x=m[ad.j],c=costoBase(s,m,ad.j);
+    x.mdDet.forEach(function(d,i){var t=$("emt-"+i);if(t)t.textContent=pesos(d[1]*d[2])});
+    MANT.concat(OPER).forEach(function(k){var tar=MANT.indexOf(k)>=0?cfg.mant:cfg.oper/60,a=$("ecm-"+k),b=$("emm-"+k);
+      if(a)a.textContent=pesos(tar);if(b)b.textContent=pesos((x.min[k]||0)*tar)});
+    $("e-mdt").textContent=pesos(c.md);$("e-modt").textContent=pesos(c.mod);
+    $("e-cift").textContent=nfmt(c.horas)+" h × "+pesos(s.cifHora)+" = "+pesos(c.cif);
+    $("e-tot").textContent=pesos(c.total);
+  }
+  $("a-salon").addEventListener("change",function(){ad.s=num($("a-salon").value,0);ad.m=0;fillSalon()});
+  $("a-jc").addEventListener("click",function(){ad.j="C";fillEditor()});
+  $("a-jm").addEventListener("click",function(){ad.j="M";fillEditor()});
+  function jornadas(){return $("a-both").checked?["C","M"]:[ad.j]}
+  $("cfg-form").addEventListener("input",function(e){
+    var t=e.target,id=t.id||"";if(/^c-new/.test(id)||id==="a-salon"||id==="a-both")return;
+    var v=t.type==="number"?Math.max(0,num(t.value,0)):t.value;
+    var s=cfg.salones[ad.s];
+    if(GEN[id])cfg[GEN[id]]=v;
+    else if(id==="e-mant")cfg.mant=v;
+    else if(id==="e-oper")cfg.oper=v;
+    else if(id==="e-cif")s.cifHora=v;
+    else if(id==="e-horas"){if(ad.j==="C")cfg.hC=Math.max(0.5,v);else cfg.hM=Math.max(0.5,v)}
+    else if(id==="a-pm"||id==="a-pc")s.montajes.forEach(function(m){if(id==="a-pm")m.pM=v;else m.pC=v});
+    else if(t.dataset.m!==undefined){s.montajes[+t.dataset.m].cap=Math.round(v)}
+    else if(t.dataset.md!==undefined){var i=+t.dataset.md,f=t.dataset.f==="q"?1:2;
+      jornadas().forEach(function(j){var d=s.montajes[ad.m][j].mdDet[i];if(d)d[f]=v})}
+    else if(t.dataset.min!==undefined){var k=t.dataset.min;jornadas().forEach(function(j){s.montajes[ad.m][j].min[k]=v})}
+    else if(t.dataset.ay!==undefined){var a=t.dataset.ay.split("-");cfg.ayb[+a[0]].items[+a[1]].p=v}
+    else if(t.dataset.eq!==undefined){var q=cfg.equipos[+t.dataset.eq];q[t.dataset.k]=t.dataset.k==="n"?String(v).slice(0,60):v}
+    else return;
+    cfg=sane(cfg);dirty=true;setSave("Cambios sin guardar. Pulsa «Guardar cambios» para que todos los vean.");render();
+    if(GEN[id])["e-mant","e-oper"].forEach(function(x){if(document.activeElement!==$(x))$(x).value=x==="e-mant"?cfg.mant:cfg.oper});
+    if(id==="e-mant"||id==="e-oper"){$("g-mant").value=cfg.mant;$("g-oper").value=cfg.oper}
+    if(id==="e-horas"){$("g-hc").value=cfg.hC;$("g-hm").value=cfg.hM}
+  });
+  function setSave(t,kind){var s=$("save-status");s.textContent=t;s.style.color=kind==="err"?"var(--bad)":kind==="ok"?"var(--good)":""}
+
+  // ================= SESIÓN Y DATOS COMPARTIDOS =================
+  // La conexión (claude.ai o Firebase) se entrega en window.HotelBackend.
+  var api=null,loggedUser=null,remoteCfg=null,setupMode=false;
+  function setDataStatus(t){$("data-status").textContent=t||""}
+  function paintSession(){
+    var el=$("session");el.innerHTML="";
+    if(loggedUser){
+      var sp=document.createElement("span");sp.innerHTML='<span class="dot"></span> ';sp.appendChild(document.createTextNode("Sesión: "+loggedUser));
+      var e=document.createElement("button");e.className="btn";e.type="button";e.textContent=$("admin-panel").hidden?"Editar datos":"Ocultar panel";
+      e.addEventListener("click",function(){toggleAdmin($("admin-panel").hidden)});
+      var o=document.createElement("button");o.className="btn ghost";o.type="button";o.textContent="Cerrar sesión";o.addEventListener("click",logout);
+      el.appendChild(sp);el.appendChild(e);el.appendChild(o);
+    }else{
+      var b=document.createElement("button");b.className="btn";b.type="button";b.id="btn-login";b.textContent="Iniciar sesión";b.addEventListener("click",openLogin);el.appendChild(b);
+    }
+  }
+  function toggleAdmin(show){$("admin-panel").hidden=!show;if(show){fillForm();$("g-cred").hidden=!(api&&api.changeCredentials);$("admin-panel").scrollIntoView({behavior:"smooth",block:"start"})}paintSession()}
+  $("admin-close").addEventListener("click",function(){toggleAdmin(false)});
+  function loginMsg(t,kind){var m=$("login-msg");m.hidden=!t;m.textContent=t||"";m.className="msg"+(kind?" "+kind:"")}
+  async function openLogin(){
+    $("login-panel").hidden=false;loginMsg("");$("login-submit").disabled=false;$("in-user").focus();
+    if(!api){loginMsg(window.__hotelDiagnostico?window.__hotelDiagnostico():"Todavía no hay conexión con los datos guardados. Recarga la página en unos segundos.","err");$("login-submit").disabled=true;return}
+    $("lbl-user").textContent=api.userLabel||"Usuario";$("in-user").type=api.userLabel==="Correo"?"email":"text";
+    var pre=api.preLogin?await api.preLogin():null;
+    if(pre&&pre.error){loginMsg(pre.error,"err");$("login-submit").disabled=true;return}
+    setupMode=!!(pre&&pre.setup);
+    $("f-pass2").hidden=!setupMode;$("in-pass2").required=setupMode;
+    $("h-login").textContent=setupMode?"Crear usuario administrador":"Iniciar sesión";
+    $("login-intro").textContent=setupMode?"Es la primera vez: crea el usuario y la contraseña con los que se va a entrar a editar los datos.":"Ingresa para editar precios, capacidades, costos e impuestos.";
+    $("login-submit").textContent=setupMode?"Crear y entrar":"Entrar";
+  }
+  $("login-cancel").addEventListener("click",function(){$("login-panel").hidden=true;$("login-form").reset();loginMsg("")});
+  var ERR={"auth/invalid-credential":"Usuario o contraseña incorrectos.","auth/wrong-password":"Usuario o contraseña incorrectos.","auth/user-not-found":"Usuario o contraseña incorrectos.",
+    "auth/invalid-email":"Escribe un correo válido.","auth/too-many-requests":"Demasiados intentos. Espera unos minutos.","auth/network-request-failed":"No hay conexión a internet.",
+    "auth/unauthorized-domain":"Este sitio no está autorizado en Firebase: agrégalo en Authentication › Configuración › Dominios autorizados.",
+    "permission-denied":"Tu usuario no tiene permiso para guardar.","invalid_argument":"Tu cuenta no tiene permiso para guardar. Pide acceso de Editor."};
+  function errTxt(e,d){return (e&&ERR[e.code])||d}
+  $("login-form").addEventListener("submit",async function(e){
+    e.preventDefault();var u=$("in-user").value.trim(),p=$("in-pass").value;
+    if(!u||!p){loginMsg("Escribe usuario y contraseña.","err");return}
+    if(setupMode){if(p.length<6){loginMsg("La contraseña debe tener al menos 6 caracteres.","err");return}
+      if(p!==$("in-pass2").value){loginMsg("Las contraseñas no coinciden.","err");return}}
+    $("login-submit").disabled=true;
+    try{if(setupMode)await api.createAdmin(u,p);else await api.signIn(u,p);
+      $("login-panel").hidden=true;$("login-form").reset();loginMsg("");toggleAdmin(true)}
+    catch(err){loginMsg(errTxt(err,"No se pudo iniciar sesión. Intenta de nuevo."),"err")}
+    finally{$("login-submit").disabled=false}
+  });
+  async function logout(){try{if(api)await api.signOut()}catch(e){}
+    loggedUser=null;$("admin-panel").hidden=true;if(dirty){cfg=remoteCfg||clone(DEF);dirty=false;render()}paintSession()}
+  $("cfg-form").addEventListener("submit",async function(e){
+    e.preventDefault();if(!api){setSave("No hay conexión con los datos guardados.","err");return}
+    $("btn-save").disabled=true;setSave("Guardando…");
+    try{var d=clone(cfg);d.actualizado=new Date().toISOString();await api.saveConfig(d);dirty=false;setSave("Guardado. Todos ven los nuevos datos.","ok")}
+    catch(err){setSave(errTxt(err,"No se pudo guardar. Intenta de nuevo."),"err")}
+    finally{$("btn-save").disabled=false}
+  });
+  $("btn-reset").addEventListener("click",function(){cfg=clone(DEF);fillForm();dirty=true;setSave("Se cargaron los valores del portafolio 2026. Guarda para aplicarlos a todos.");render()});
+  $("btn-pass").addEventListener("click",async function(){
+    var m=$("pass-msg"),u=$("c-newuser").value.trim(),p=$("c-newpass").value;
+    function say(t,k){m.hidden=false;m.textContent=t;m.className="msg "+k}
+    if(!u||p.length<6){say("Escribe un usuario y una contraseña de al menos 6 caracteres.","err");return}
+    try{await api.changeCredentials(u,p);$("c-newuser").value="";$("c-newpass").value="";say("Usuario y contraseña actualizados.","ok")}
+    catch(err){say("No se pudo guardar la contraseña.","err")}
+  });
+
+  function connect(a){
+    api=a;
+    if(!$("login-panel").hidden){loginMsg("");$("login-submit").disabled=false}
+    var t=setTimeout(function(){setDataStatus("No se pudieron cargar los datos guardados; se muestran los del portafolio 2026.")},10000);
+    api.onConfig(function(data){
+      clearTimeout(t);remoteCfg=data?sane(data):clone(DEF);
+      if(!dirty){cfg=remoteCfg;render();if(!$("admin-panel").hidden)fillForm()}
+      else setSave("Otra persona guardó cambios mientras editabas. Si guardas, los tuyos los reemplazan.");
+      var f=data&&data.actualizado;setDataStatus(f?"Datos actualizados el "+new Date(f).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"})+".":"");
+    },function(){clearTimeout(t);setDataStatus("No se pudieron cargar los datos guardados; se muestran los del portafolio 2026.")});
+    api.onAuth(function(u){loggedUser=u||null;if(!loggedUser)$("admin-panel").hidden=true;paintSession()});
+  }
+  if(window.HotelBackend)connect(window.HotelBackend);else window.__conectarHotel=connect;
+
+  paintSession();buildSalones();buildEquipos();render();
+})();
+</script>
+</body>
+</html>
