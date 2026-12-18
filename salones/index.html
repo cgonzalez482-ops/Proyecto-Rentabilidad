@@ -132,8 +132,6 @@ section{min-width:0}
 .alq-row{display:grid;grid-template-columns:minmax(0,1fr) auto 84px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .alq-row b{color:var(--cyan-ink);font-variant-numeric:tabular-nums;font-weight:700}
 .alq-q{padding:6px 8px!important;text-align:right}
-.alq-tr{display:flex;gap:10px;align-items:center;font-size:14px;padding:12px 18px 0;cursor:pointer}
-.alq-tr b{color:var(--cyan-ink);font-variant-numeric:tabular-nums}
 #alq-box .note{padding:8px 18px 16px}
 @media (max-width:520px){.alq-list{grid-template-columns:1fr}}
 .linkbtn{all:unset;cursor:pointer;color:var(--cyan-ink);text-decoration:underline;font-size:12px}
@@ -464,7 +462,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <tbody id="a-alq"></tbody>
         </table></div>
         <div class="grid4">
-          <div class="field"><label for="g-alqtr">Transporte sin IVA ($)</label><input type="number" id="g-alqtr" min="0" step="any"></div>
           <div class="field"><label for="g-alqiva">IVA del alquiler (%)</label><input type="number" id="g-alqiva" min="0" max="99" step="any"></div>
         </div>
       </div>
@@ -563,8 +560,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <details class="box" id="alq-box">
       <summary>Alquiler de mobiliario (Majesto) <span class="sub" id="alq-sum"></span></summary>
       <div class="alq-list" id="alq-list"></div>
-      <label class="alq-tr"><input type="checkbox" id="alq-tr"> <span>Transporte (entrega y recogida)</span> <b id="alq-trp"></b></label>
-      <p class="note">Valores unitarios sin IVA; el IVA (<span id="alq-ivap"></span>) se suma aparte. Es un costo para el hotel por 1 día de alquiler.</p>
+      <p class="note">Valores unitarios sin IVA; el IVA (<span id="alq-ivap"></span>) se suma aparte. Es un costo para el hotel por 1 día de alquiler. El transporte no se incluye porque cambia según el recorrido.</p>
     </details>
   </section>
 
@@ -749,8 +745,7 @@ try {
     var clienteSal=precio+pHx+pPers+pEq+pMes, iva=clienteSal*cfg.iva/100, ingresoSal=clienteSal-iva;
     var costoSal=b.total+cHx+cPers+cEq+cMes, uSal=ingresoSal-costoSal;
     var ingAyb=ayb/(1+cfg.impoc/100), impo=ayb-ingAyb, cAyb=ingAyb*cfg.aybCosto/100;
-    var aL=[],aSub=0;if(alq){cfg.alq.forEach(function(e,i){var q=alq.q[i]||0;if(q>0){aL.push({n:e.n,q:q,p:e.p,v:q*e.p});aSub+=q*e.p}});
-      if(aL.length&&alq.tr){aL.push({n:"Transporte",q:1,p:cfg.alqTr,v:cfg.alqTr});aSub+=cfg.alqTr}}
+    var aL=[],aSub=0;if(alq){cfg.alq.forEach(function(e,i){var q=alq.q[i]||0;if(q>0){aL.push({n:e.n,q:q,p:e.p,v:q*e.p});aSub+=q*e.p}});}
     var aIva=aSub*cfg.alqIva/100, cAlq=aSub+aIva;
     var cliente=clienteSal+ayb, ingreso=ingresoSal+ingAyb, costo=costoSal+cAyb+cAlq, u=ingreso-costo;
     var sugSin=costoSal/(1-cfg.margen/100), sugCon=sugSin/(1-cfg.iva/100);
@@ -863,7 +858,6 @@ try {
       row.appendChild(t);row.appendChild(pr);row.appendChild(q);el.appendChild(row);
     });
   }
-  $("alq-tr").addEventListener("change",function(){st.alq.tr=$("alq-tr").checked;render()});
   function buildEquipos(){
     var el=$("eq-list");el.innerHTML="";
     cfg.equipos.forEach(function(e,i){
@@ -918,7 +912,7 @@ try {
     if($("eq-list").children.length!==cfg.equipos.length)buildEquipos();
     if($("alq-list").children.length!==cfg.alq.length)buildAlq();
     cfg.alq.forEach(function(e,i){$("alq-n-"+i).textContent=e.n;$("alq-p-"+i).textContent=pesos(e.p)+" c/u";var q=$("alq-q-"+i);if(document.activeElement!==q)q.value=st.alq.q[i]||""});
-    $("alq-tr").checked=st.alq.tr;$("alq-trp").textContent=pesos(cfg.alqTr);$("alq-ivap").textContent=nfmt(cfg.alqIva)+" %";
+    $("alq-ivap").textContent=nfmt(cfg.alqIva)+" %";
     if($("ayb-cats").children.length!==cfg.ayb.length)buildAyb();
     var AYB=aybTotal();paintAyb(st.j==="C"?m.pC:m.pM);
     cfg.equipos.forEach(function(e,i){var l=$("eq-"+i);if(l){l.checked=st.eq.indexOf(i)>=0;l.nextSibling.textContent=e.n;l.nextSibling.nextSibling.textContent=pesos(e.precio)}});
@@ -1010,7 +1004,7 @@ try {
   }
 
   // ================= PANEL DE ADMINISTRACIÓN =================
-  var GEN={"g-iva":"iva","g-margen":"margen","g-hc":"hC","g-hm":"hM","g-mant":"mant","g-oper":"oper","g-hx":"hxPct","g-maxhx":"maxHx","g-ppp":"ppp","g-cpp":"cpp","g-mpax":"mesPax","g-mh":"mesHoras","g-mdia":"mesDia","g-mnoc":"mesNoche","g-mhx":"mesHx","g-d1":"d1","g-d2":"d2","g-d3":"d3","g-x2":"x2","g-imp":"impoc","g-ayc":"aybCosto","g-alqtr":"alqTr","g-alqiva":"alqIva"};
+  var GEN={"g-iva":"iva","g-margen":"margen","g-hc":"hC","g-hm":"hM","g-mant":"mant","g-oper":"oper","g-hx":"hxPct","g-maxhx":"maxHx","g-ppp":"ppp","g-cpp":"cpp","g-mpax":"mesPax","g-mh":"mesHoras","g-mdia":"mesDia","g-mnoc":"mesNoche","g-mhx":"mesHx","g-d1":"d1","g-d2":"d2","g-d3":"d3","g-x2":"x2","g-imp":"impoc","g-ayc":"aybCosto","g-alqiva":"alqIva"};
   var ad={s:0,m:0,j:"C"},dirty=false;
   function fillForm(){
     for(var id in GEN)$(id).value=cfg[GEN[id]];
