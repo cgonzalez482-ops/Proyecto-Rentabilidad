@@ -120,6 +120,16 @@ section{display:grid;gap:14px;min-width:0}
 .stepper{display:inline-flex;align-items:center;border:1px solid var(--line)}
 .stepper button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:var(--navy)}
 .stepper button:hover{background:var(--panel)}
+.stepper button[disabled]{opacity:.35;cursor:default;background:none}
+.ctl>.stepper{justify-self:start}
+.result>*{min-width:0}
+.result dl dt{min-width:0;overflow-wrap:anywhere}
+section{min-width:0}
+@media (max-width:860px){.result{grid-template-columns:minmax(0,1fr)!important}.limits{grid-template-columns:repeat(2,minmax(0,1fr))!important}.limit{min-width:0}}
+@media (max-width:520px){.limit .v{font-size:22px!important}.limit .t{overflow-wrap:break-word}}
+@media (max-width:520px){.result .big{font-size:40px}.verdict .lbl{overflow-wrap:anywhere}}
+.linkbtn{all:unset;cursor:pointer;color:var(--cyan-ink);text-decoration:underline;font-size:12px}
+.linkbtn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .stepper button:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
 .stepper output,.stepper input.step-in{all:unset;min-width:64px;width:72px;text-align:center;font-family:var(--display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .stepper input.step-in::-webkit-inner-spin-button,.stepper input.step-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -516,6 +526,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         </div>
         <span class="hint" id="mes-hint"></span>
       </div>
+      <div class="ctl">
+        <span class="lbl" id="h-nmes">Meseros</span>
+        <div class="stepper" role="group" aria-labelledby="h-nmes">
+          <button id="n-menos" type="button" aria-label="Un mesero menos">−</button>
+          <output id="nmes">0</output>
+          <button id="n-mas" type="button" aria-label="Un mesero más">+</button>
+        </div>
+        <span class="hint"><span id="nmes-hint"></span> <button type="button" class="linkbtn" id="n-auto" hidden>Usar sugerido</button></span>
+      </div>
     </div>
     <details class="box" id="eq-box">
       <summary>Equipos audiovisuales <span class="sub" id="eq-sum"></span></summary>
@@ -689,10 +708,10 @@ try {
     if(ayb<precio*cfg.x2)return {k:2,pct:cfg.d2};
     return {k:3,pct:cfg.d3};
   }
-  function calc(s,m,j,pax,hx,eqSel,mes,ayb){
+  function calc(s,m,j,pax,hx,eqSel,mes,ayb,nMes){
     ayb=ayb||0;
     var b=costoBase(s,m,j);
-    var nM=mes&&mes!=="no"?meseros(pax):0;
+    var nM=mes&&mes!=="no"?(nMes!=null?nMes:meseros(pax)):0;
     var pMes=nM*((mes==="noc"?cfg.mesNoche:cfg.mesDia)+hx*cfg.mesHx), cMes=0;
     var lista=j==="C"?m.pC:m.pM, tr=tramo(ayb,lista), desc=lista*tr.pct/100, precio=lista-desc;
     var valorHora=m.pC/cfg.hC;
@@ -710,8 +729,8 @@ try {
   }
 
   // ================= ESTADO DEL SIMULADOR =================
-  var st={s:0,m:0,j:"C",pax:50,hx:0,eq:[],mes:"no",ayb:{}};
-  try{var sv=JSON.parse(store("rsal26")||"null");if(sv){st.s=sv.s|0;st.m=sv.m|0;st.j=sv.j==="M"?"M":"C";st.pax=Math.max(1,sv.pax|0)||50;st.hx=Math.max(0,sv.hx|0);st.eq=Array.isArray(sv.eq)?sv.eq.filter(function(i){return typeof i==="number"}):[];st.mes=["no","dia","noc"].indexOf(sv.mes)>=0?sv.mes:"no";
+  var st={s:0,m:0,j:"C",pax:50,hx:0,eq:[],mes:"no",nMes:null,ayb:{}};
+  try{var sv=JSON.parse(store("rsal26")||"null");if(sv){st.s=sv.s|0;st.m=sv.m|0;st.j=sv.j==="M"?"M":"C";st.pax=Math.max(1,sv.pax|0)||50;st.hx=Math.max(0,sv.hx|0);st.eq=Array.isArray(sv.eq)?sv.eq.filter(function(i){return typeof i==="number"}):[];st.mes=["no","dia","noc"].indexOf(sv.mes)>=0?sv.mes:"no";st.nMes=(typeof sv.nMes==="number"&&sv.nMes>=1)?Math.min(Math.round(sv.nMes),500):null;
     if(sv.ayb&&typeof sv.ayb==="object")Object.keys(sv.ayb).forEach(function(k){var v=Math.max(0,Math.round(num(sv.ayb[k],0)));if(v&&/^\d+-\d+$/.test(k))st.ayb[k]=v})}}catch(e){}
   function save(){store("rsal26",JSON.stringify(st))}
   function cur(){if(st.s>=cfg.salones.length)st.s=0;var s=cfg.salones[st.s];if(st.m>=s.montajes.length)st.m=0;return {s:s,m:s.montajes[st.m]}}
@@ -817,6 +836,10 @@ try {
   $("p-menos").addEventListener("click",function(){if(st.pax>1){st.pax--;render()}});
   $("p-mas").addEventListener("click",function(){st.pax++;render()});
   $("pax").addEventListener("change",function(){var v=Math.round(num($("pax").value,st.pax));st.pax=Math.max(1,Math.min(v,5000));render()});
+  function nMesAct(){return st.nMes!=null?st.nMes:meseros(st.pax)}
+  $("n-menos").addEventListener("click",function(){if(st.mes==="no")return;var v=nMesAct();if(v>1){st.nMes=v-1;render()}});
+  $("n-mas").addEventListener("click",function(){if(st.mes==="no")return;var v=nMesAct();if(v<500){st.nMes=v+1;render()}});
+  $("n-auto").addEventListener("click",function(){st.nMes=null;render()});
   $("h-menos").addEventListener("click",function(){if(st.hx>0){st.hx--;render()}});
   $("h-mas").addEventListener("click",function(){if(st.hx<cfg.maxHx){st.hx++;render()}});
 
@@ -860,8 +883,13 @@ try {
     ["no","dia","noc"].forEach(function(k){$("m-"+k).setAttribute("aria-pressed",st.mes===k)});
     $("mes-hint").textContent="1 mesero por cada "+nfmt(cfg.mesPax)+" personas · turno "+nfmt(cfg.mesHoras)+" h · diurno "+pesos(cfg.mesDia)+" · nocturno/dominical "+pesos(cfg.mesNoche);
     $("pax").value=st.pax;$("hx").textContent=st.hx;
+    var sug=meseros(st.pax),sinMes=st.mes==="no";
+    $("nmes").textContent=sinMes?0:nMesAct();
+    $("n-menos").disabled=sinMes||nMesAct()<=1;$("n-mas").disabled=sinMes;
+    $("nmes-hint").textContent=sinMes?"Elige el turno para agregar meseros":"Sugerido: "+sug+" para "+st.pax+" persona"+(st.pax>1?"s":"");
+    $("n-auto").hidden=sinMes||st.nMes==null||st.nMes===sug;
 
-    var r=calc(s,m,st.j,st.pax,st.hx,st.eq,st.mes,AYB);
+    var r=calc(s,m,st.j,st.pax,st.hx,st.eq,st.mes,AYB,st.nMes);
     $("r-titulo").textContent=s.n+" · "+m.n+" · jornada "+(st.j==="C"?"completa":"media")+" · "+st.pax+" persona"+(st.pax>1?"s":"");
     var b=$("r-badge");b.textContent=r.ok?(r.margen>=cfg.margen/100?"Rentable · cumple el objetivo":"Rentable"):"No rentable";b.className="badge "+(r.ok?"ok":"no");
     $("r-util").textContent=pesos(r.util);$("r-margen").textContent=pct(r.margen);
@@ -902,8 +930,8 @@ try {
     $("l-cap").textContent=m.cap||"—";
     $("l-cap-t").textContent=m.cap?"capacidad máxima del montaje "+m.n.toLowerCase()+" · ocupación "+Math.round(st.pax/m.cap*100)+" %":"capacidad no registrada en el Excel";
     $("l-pp").textContent=pesos(r.cliente/st.pax);
-    $("l-mes").textContent=meseros(st.pax);
-    $("l-mes-t").textContent="meseros para "+st.pax+" personas (1 por cada "+nfmt(cfg.mesPax)+")"+(r.nM?" · incluidos en el precio":" · no incluidos");
+    $("l-mes").textContent=r.nM||meseros(st.pax);
+    $("l-mes-t").textContent=r.nM?("meseros en el evento"+(r.nM!==meseros(st.pax)?" (sugeridos: "+meseros(st.pax)+")":" (1 por cada "+nfmt(cfg.mesPax)+" personas)")+" · incluidos en el precio"):("meseros sugeridos para "+st.pax+" personas (1 por cada "+nfmt(cfg.mesPax)+") · no incluidos");
     $("l-pp-t").textContent="lo que sale por persona con "+st.pax+" asistente"+(st.pax>1?"s":"")+(m.cap?" · con el salón lleno: "+pesos(calc(s,m,st.j,m.cap,st.hx,st.eq,st.mes,AYB).cliente/m.cap):"");
     $("l-min").textContent=pesos(r.minCliente);
     var pm=cfg.ppp*(1-cfg.iva/100)-cfg.cpp;
