@@ -945,7 +945,8 @@ try {
     else w.hidden=true;
     var dl='';
     dl+=row("Jornada "+(st.j==="C"?"completa":"media"),pesos(r.lista));
-    if(r.desc)dl+=row("Descuento por consumo AyB ("+nfmt(r.tr.pct)+" %)","−"+pesos(r.desc));
+    if(r.desc){dl+=row("Descuento por consumo AyB ("+nfmt(r.tr.pct)+" %) <small>("+pesos(r.lista)+" × "+nfmt(r.tr.pct)+" %)</small>","−"+pesos(r.desc));
+      dl+=row("<b>Salón con descuento</b> <small>("+pesos(r.lista)+" − "+pesos(r.desc)+")</small>","<b>"+pesos(r.lista-r.desc)+"</b>");}
     if(st.hx)dl+=row("Horas extra ("+st.hx+" h)",pesos(r.pHx));
     if(r.pPers)dl+=row("Personas ("+st.pax+" × "+pesos(cfg.ppp)+")",pesos(r.pPers));
     if(st.eq.length)dl+=row("Equipos ("+st.eq.length+")",pesos(r.pEq));
