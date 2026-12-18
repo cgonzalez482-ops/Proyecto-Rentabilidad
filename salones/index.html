@@ -890,6 +890,8 @@ try {
     dl+=row("Material directo del salón",pesos(r.b.md));
     dl+=row("Mano de obra directa",pesos(r.b.mod));
     dl+=row("Costos indirectos ("+nfmt(r.b.horas)+" h)",pesos(r.b.cif));
+    var kwL=s.kwh||[];if(kwL.length){var eH=kwL.reduce(function(a,k){return a+k[1]*k[2]*k[3]},0),kH=kwL.reduce(function(a,k){return a+k[1]*k[2]},0);
+      dl+=row("Total energía por hora <small>("+nfmt(kH)+" kWh · "+esc(s.n)+" · incluida en los CIF)</small>",pesos(eH));}
     if(st.hx)dl+=row("Costo horas extra",pesos(r.cHx));
     if(r.cPers)dl+=row("Costo por personas",pesos(r.cPers));
     if(r.cEq)dl+=row("Costo equipos",pesos(r.cEq));
