@@ -582,7 +582,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     </div>
     <div class="tras" id="tras-box">
       <div class="tras-h"><span class="lbl">Pasar parte del salón a alimentos y bebidas</span>
-        <span class="hint">Del valor del salón con descuento se toman unidades de un producto; el salón queda con el valor final.</span></div>
+        <span class="hint">Elige un producto que ya esté en el pedido y cuántas de sus unidades se pagan con el valor del salón. El salón queda con el valor final y el total no aumenta.</span></div>
       <div class="tras-c">
         <select id="tras-k" aria-label="Producto al que pasa el valor del salón"></select>
         <div class="stepper" role="group" aria-label="Unidades que pasan del salón">
@@ -759,8 +759,8 @@ try {
     var nM=mes&&mes!=="no"?(nMes!=null?nMes:meseros(pax)):0;
     var pMes=nM*((mes==="noc"?cfg.mesNoche:cfg.mesDia)+hx*cfg.mesHx), cMes=0;
     var lista=j==="C"?m.pC:m.pM, tr=tramo(ayb,lista), desc=lista*tr.pct/100, precio=lista-desc;
-    var trQ=0,trP=0,trN="",trV=0;if(tras&&tras.q>0){var ti=trasItem(tras.k);if(ti){trP=ti.p;trN=ti.n;trQ=Math.min(tras.q,Math.floor(precio/ti.p));trV=trQ*trP}}
-    precio-=trV; ayb+=trV;
+    var trQ=0,trP=0,trN="",trV=0;if(tras&&tras.q>0){var ti=trasItem(tras.k);if(ti){trP=ti.p;trN=ti.n;trQ=Math.min(tras.q,Math.floor(precio/ti.p),tras.sel!=null?tras.sel:tras.q);trV=trQ*trP}}
+    precio-=trV;
     var valorHora=m.pC/cfg.hC;
     var pHx=hx*valorHora*cfg.hxPct/100, cHx=hx*s.cifHora;
     var pPers=pax*cfg.ppp, cPers=pax*cfg.cpp;
@@ -958,14 +958,14 @@ try {
     $("n-auto").hidden=sinMes||st.nMes==null||st.nMes===sug;
 
     if(!trasItem(st.tras.k)){var dk="";cfg.ayb.forEach(function(c,ci){c.items.forEach(function(it,ii){if(!dk&&/estaci[oó]n de caf[eé].*50/i.test(it.n))dk=ci+"-"+ii})});st.tras.k=dk||"0-0"}
-    var r=calc(s,m,st.j,st.pax,st.hx,st.eq,st.mes,AYB,st.nMes,st.alq,st.tras);
+    st.tras.sel=st.ayb[st.tras.k]||0;var r=calc(s,m,st.j,st.pax,st.hx,st.eq,st.mes,AYB,st.nMes,st.alq,st.tras);
     if(r.trQ<st.tras.q)st.tras.q=r.trQ;
     var ts=$("tras-k");if(ts.options.length!==cfg.ayb.reduce(function(a,c){return a+c.items.filter(function(it){return it.p>0}).length},0)){ts.innerHTML="";cfg.ayb.forEach(function(c,ci){var g=document.createElement("optgroup");g.label=c.n;c.items.forEach(function(it,ii){if(!(it.p>0))return;var o=document.createElement("option");o.value=ci+"-"+ii;o.textContent=it.n+" · "+pesos(it.p);g.appendChild(o)});ts.appendChild(g)})}
     ts.value=st.tras.k;$("tras-q").textContent=st.tras.q;
-    var maxQ=(function(){var ti=trasItem(st.tras.k);return ti?Math.floor((r.lista-r.desc)/ti.p):0})();
+    var maxQ=(function(){var ti=trasItem(st.tras.k);return ti?Math.min(Math.floor((r.lista-r.desc)/ti.p),st.tras.sel):0})();
     $("t-menos").disabled=st.tras.q<=0;$("t-mas").disabled=st.tras.q>=maxQ;
     $("tras-fin").textContent=pesos(r.lista-r.desc-r.trV);
-    $("tras-hint").textContent=r.trV?("Salón con descuento "+pesos(r.lista-r.desc)+" − "+r.trQ+" × "+pesos(r.trP)+" = "+pesos(r.lista-r.desc-r.trV)):("Salón con descuento: "+pesos(r.lista-r.desc)+" · caben hasta "+maxQ+" unidades");
+    $("tras-hint").textContent=r.trV?("Salón con descuento "+pesos(r.lista-r.desc)+" − "+r.trQ+" × "+pesos(r.trP)+" = "+pesos(r.lista-r.desc-r.trV)):(st.tras.sel?("Salón con descuento: "+pesos(r.lista-r.desc)+" · puedes pasar hasta "+maxQ+" de las "+st.tras.sel+" unidades pedidas"):"Primero agrega este producto en el menú de abajo; aquí eliges cuántas de esas unidades se pagan con el salón.");
     $("r-titulo").textContent=s.n+" · "+m.n+" · jornada "+(st.j==="C"?"completa":"media")+" · "+st.pax+" persona"+(st.pax>1?"s":"");
     var b=$("r-badge");b.textContent=r.ok?(r.margen>=cfg.margen/100?"Rentable · cumple el objetivo":"Rentable"):"No rentable";b.className="badge "+(r.ok?"ok":"no");
     $("r-util").textContent=pesos(r.util);$("r-margen").textContent=pct(r.margen);
@@ -983,13 +983,13 @@ try {
     dl+=row("Jornada "+(st.j==="C"?"completa":"media"),pesos(r.lista));
     if(r.desc){dl+=row("Descuento por consumo AyB ("+nfmt(r.tr.pct)+" %) <small>("+pesos(r.lista)+" × "+nfmt(r.tr.pct)+" %)</small>","−"+pesos(r.desc));
       dl+=row("<b>Salón con descuento</b> <small>("+pesos(r.lista)+" − "+pesos(r.desc)+")</small>","<b>"+pesos(r.lista-r.desc)+"</b>");}
-    if(r.trV){dl+=row("Pasa a alimentos y bebidas <small>("+r.trQ+" × "+esc(r.trN)+" · "+pesos(r.trP)+")</small>","−"+pesos(r.trV));
+    if(r.trV){dl+=row("Pasa a alimentos y bebidas <small>("+r.trQ+" × "+esc(r.trN)+" · "+pesos(r.trP)+", ya incluidas en alimentos y bebidas)</small>","−"+pesos(r.trV));
       dl+=row("<b>Salón (valor final)</b>","<b>"+pesos(r.precio)+"</b>");}
     if(st.hx)dl+=row("Horas extra ("+st.hx+" h)",pesos(r.pHx));
     if(r.pPers)dl+=row("Personas ("+st.pax+" × "+pesos(cfg.ppp)+")",pesos(r.pPers));
     if(st.eq.length)dl+=row("Equipos ("+st.eq.length+")",pesos(r.pEq));
     if(r.nM)dl+=row("Meseros ("+r.nM+" × turno "+(st.mes==="noc"?"nocturno":"diurno")+(st.hx?" + "+st.hx+" h extra":"")+")",pesos(r.pMes));
-    if(r.ayb)dl+=row("Alimentos y bebidas"+(r.trV?" <small>(incluye "+pesos(r.trV)+" que vienen del salón)</small>":""),pesos(r.ayb));
+    if(r.ayb)dl+=row("Alimentos y bebidas"+(r.trV?" <small>(de este valor, "+pesos(r.trV)+" se pagan con el salón)</small>":""),pesos(r.ayb));
     dl+=row("El cliente paga",pesos(r.cliente),"tot");
     dl+=row("IVA del salón ("+nfmt(cfg.iva)+" %)","−"+pesos(r.iva));
     if(r.ayb)dl+=row("Impuesto al consumo AyB ("+nfmt(cfg.impoc)+" %)","−"+pesos(r.impo));
