@@ -265,6 +265,11 @@ footer.in{font-size:12px;color:var(--muted);border-top:1px solid var(--line);pad
 .tiers{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
 .tier{padding:10px 14px;font-size:12.5px;color:var(--muted);border-right:1px solid var(--line);display:grid;gap:1px}
 .tier:last-child{border-right:0}
+button.tier{background:none;border-top:0;border-bottom:0;border-left:0;text-align:left;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}
+@media (hover:hover){button.tier:not(.on):hover{background:#eef3f8}}
+.ayb-sum>.dsc-h{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.ayb-sum .dsc-h b{font:inherit;font-weight:700;color:var(--ink)}
+.ayb-sum .dsc-h .btn{width:auto;padding:8px 14px}
 .tier b{font-family:var(--display);font-size:20px;font-weight:700;color:var(--ink);line-height:1.1}
 .tier.on{background:var(--navy);color:#cfd6e2}
 .tier.on b{color:var(--cyan)}
@@ -579,6 +584,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div><span class="lbl">Frente al valor del salón</span><b id="ayb-ratio">0 %</b></div>
       <div><span class="lbl">Descuento en el salón</span><b id="ayb-desc">0 %</b></div>
       <div class="act"><button class="btn ghost" type="button" id="ayb-clear" title="Quita solo los alimentos y bebidas">Vaciar</button><button class="btn ghost" type="button" id="all-clear" title="Quita alimentos y bebidas, equipos, meseros y alquiler de mobiliario">Vaciar todo</button></div>
+      <div class="dsc-h"><span id="dsc-mode"></span><button class="btn ghost" type="button" id="dsc-auto" hidden>Volver a automático</button></div>
       <div class="tiers" id="ayb-tiers"></div>
     </div>
     <div class="tras" id="tras-box">
@@ -748,6 +754,7 @@ try {
   }
   function meseros(pax){return Math.ceil(pax/cfg.mesPax)}
   function tramo(ayb,precio){
+    if(st.dk!=null){var P=[0,cfg.d1,cfg.d2,cfg.d3];return {k:st.dk,pct:P[st.dk]||0,man:true}}
     if(!(ayb>0))return {k:0,pct:0};
     if(ayb<precio)return {k:1,pct:cfg.d1};
     if(ayb<precio*cfg.x2)return {k:2,pct:cfg.d2};
@@ -779,10 +786,11 @@ try {
   }
 
   // ================= ESTADO DEL SIMULADOR =================
-  var st={s:0,m:0,j:"C",pax:50,hx:0,eq:[],mes:"no",nMes:null,alq:{q:{},tr:true},ayb:{},tras:{k:"",q:0}};
+  var st={s:0,m:0,j:"C",pax:50,hx:0,eq:[],mes:"no",nMes:null,alq:{q:{},tr:true},ayb:{},tras:{k:"",q:0},dk:null};
   try{var sv=JSON.parse(store("rsal26")||"null");if(sv){st.s=sv.s|0;st.m=sv.m|0;st.j=sv.j==="M"?"M":"C";st.pax=Math.max(1,sv.pax|0)||50;st.hx=Math.max(0,sv.hx|0);st.eq=Array.isArray(sv.eq)?sv.eq.filter(function(i){return typeof i==="number"}):[];st.mes=["no","dia","noc"].indexOf(sv.mes)>=0?sv.mes:"no";st.nMes=(typeof sv.nMes==="number"&&sv.nMes>=1)?Math.min(Math.round(sv.nMes),500):null;if(sv.alq&&typeof sv.alq==="object"){st.alq.tr=sv.alq.tr!==false;if(sv.alq.q&&typeof sv.alq.q==="object")Object.keys(sv.alq.q).forEach(function(k){var v=Math.max(0,Math.min(5000,Math.round(num(sv.alq.q[k],0))));if(v&&/^\d+$/.test(k))st.alq.q[k]=v})}
     if(sv.ayb&&typeof sv.ayb==="object")Object.keys(sv.ayb).forEach(function(k){var v=Math.max(0,Math.round(num(sv.ayb[k],0)));if(v&&/^\d+-\d+$/.test(k))st.ayb[k]=v})}}catch(e){}
   try{var sv2=JSON.parse(store("rsal26")||"null");if(sv2&&sv2.tras&&typeof sv2.tras==="object"){st.tras.k=/^\d+-\d+$/.test(sv2.tras.k)?sv2.tras.k:"";st.tras.q=Math.max(0,Math.min(500,Math.round(num(sv2.tras.q,0))))}}catch(e){}
+  try{var sv3=JSON.parse(store("rsal26")||"null");if(sv3&&[0,1,2,3].indexOf(sv3.dk)>=0)st.dk=sv3.dk}catch(e){}
   function save(){store("rsal26",JSON.stringify(st))}
   function cur(){if(st.s>=cfg.salones.length)st.s=0;var s=cfg.salones[st.s];if(st.m>=s.montajes.length)st.m=0;return {s:s,m:s.montajes[st.m]}}
 
@@ -865,14 +873,18 @@ try {
     var tot=aybTotal(),tr=tramo(tot,precioLista);
     $("ayb-total").textContent=pesos(tot);
     $("ayb-ratio").textContent=precioLista?(Math.round(tot/precioLista*100)+" %"):"—";
-    $("ayb-desc").textContent=nfmt(tr.pct)+" %";
+    $("ayb-desc").textContent=nfmt(tr.pct)+" %"+(tr.man?" · elegido":"");
+    $("dsc-mode").innerHTML=tr.man?"Descuento <b>elegido a mano</b> sobre el valor del salón.":"Descuento <b>automático</b> según el consumo de alimentos y bebidas. Toca un porcentaje para elegirlo a mano.";
+    $("dsc-auto").hidden=!tr.man;
     var T=[["Sin consumo","0 %",0],["Menor al salón",nfmt(cfg.d1)+" %",1],["Igual al salón",nfmt(cfg.d2)+" %",2],[nfmt(cfg.x2)+" veces o más",nfmt(cfg.d3)+" %",3]],h="";
     var lim=["$0",pesos(1)+" a "+pesos(precioLista-1),pesos(precioLista)+" a "+pesos(precioLista*cfg.x2-1),pesos(precioLista*cfg.x2)+" o más"];
-    T.forEach(function(t,k){h+='<div class="tier'+(tr.k===t[2]?" on":"")+'"><b>'+t[1]+'</b><span>'+t[0]+'</span><span>'+lim[k]+'</span></div>'});
+    T.forEach(function(t,k){h+='<button type="button" class="tier'+(tr.k===t[2]?" on":"")+'" data-k="'+t[2]+'" aria-pressed="'+(tr.k===t[2])+'"><b>'+t[1]+'</b><span>'+t[0]+'</span><span>'+(tr.man?(tr.k===t[2]?"Elegido":"Elegir este descuento"):lim[k])+'</span></button>'});
     $("ayb-tiers").innerHTML=h;
   }
   $("ayb-clear").addEventListener("click",function(){st.ayb={};render()});
-  $("all-clear").addEventListener("click",function(){st.ayb={};st.eq=[];st.alq={q:{}};st.mes="no";st.nMes=null;st.tras.q=0;render()});
+  $("ayb-tiers").addEventListener("click",function(e){var b=e.target.closest(".tier");if(!b)return;var k=+b.getAttribute("data-k");st.dk=(st.dk===k)?null:k;render()});
+  $("dsc-auto").addEventListener("click",function(){st.dk=null;render()});
+  $("all-clear").addEventListener("click",function(){st.ayb={};st.eq=[];st.alq={q:{}};st.mes="no";st.nMes=null;st.tras.q=0;st.dk=null;render()});
   $("tras-k").addEventListener("change",function(){st.tras.k=$("tras-k").value;render()});
   $("t-menos").addEventListener("click",function(){if(st.tras.q>0){st.tras.q--;render()}});
   $("t-mas").addEventListener("click",function(){st.tras.q++;render()});
@@ -982,7 +994,7 @@ try {
     else w.hidden=true;
     var dl='';
     dl+=row("Jornada "+(st.j==="C"?"completa":"media"),pesos(r.lista));
-    if(r.desc){dl+=row("Descuento por consumo AyB ("+nfmt(r.tr.pct)+" %) <small>("+pesos(r.lista)+" × "+nfmt(r.tr.pct)+" %)</small>","−"+pesos(r.desc));
+    if(r.desc){dl+=row((r.tr.man?"Descuento sobre el valor del salón (":"Descuento por consumo AyB (")+nfmt(r.tr.pct)+" %) <small>("+pesos(r.lista)+" × "+nfmt(r.tr.pct)+" %)</small>","−"+pesos(r.desc));
       dl+=row("<b>Salón con descuento</b> <small>("+pesos(r.lista)+" − "+pesos(r.desc)+")</small>","<b>"+pesos(r.lista-r.desc)+"</b>");}
     if(r.trV){dl+=row("Pasa a alimentos y bebidas <small>("+r.trQ+" × "+esc(r.trN)+" · "+pesos(r.trP)+", ya incluidas en alimentos y bebidas)</small>","−"+pesos(r.trV));
       dl+=row("<b>Salón (valor final)</b>","<b>"+pesos(r.precio)+"</b>");}
@@ -1036,7 +1048,7 @@ try {
     $("d-kwh").innerHTML=kw.length?kw.map(function(k){return row(esc(k[0])+": "+nfmt(k[1])+" × "+String(k[2]).replace(".",",")+" kWh × "+pesos(k[3]),pesos(k[1]*k[2]*k[3]))}).join("")
       +row("Total energía por hora ("+nfmt(kw.reduce(function(a,k){return a+k[1]*k[2]},0))+" kWh)",pesos(kw.reduce(function(a,k){return a+k[1]*k[2]*k[3]},0)),"tot")
       :row("Sin detalle de kWh en el Excel para este salón","—");
-    $("d-pre").innerHTML=row("Precio media jornada",pesos(m.pM))+row("Precio jornada completa",pesos(m.pC))+(r.desc?row("Descuento por AyB ("+nfmt(r.tr.pct)+" %)","−"+pesos(r.desc)):"")+row("Valor hora (completa ÷ "+nfmt(cfg.hC)+" h)",pesos(m.pC/cfg.hC))+row("Hora extra ("+nfmt(cfg.hxPct)+" % del valor hora)",pesos(m.pC/cfg.hC*cfg.hxPct/100));
+    $("d-pre").innerHTML=row("Precio media jornada",pesos(m.pM))+row("Precio jornada completa",pesos(m.pC))+(r.desc?row((r.tr.man?"Descuento elegido (":"Descuento por AyB (")+nfmt(r.tr.pct)+" %)","−"+pesos(r.desc)):"")+row("Valor hora (completa ÷ "+nfmt(cfg.hC)+" h)",pesos(m.pC/cfg.hC))+row("Hora extra ("+nfmt(cfg.hxPct)+" % del valor hora)",pesos(m.pC/cfg.hC*cfg.hxPct/100));
     $("d-nota").textContent="Costo = material directo + mano de obra (minutos × costo por minuto) + costos indirectos (horas × CIF por hora del salón). Ingreso = lo que paga el cliente − IVA ("+nfmt(cfg.iva)+" %). Margen = utilidad ÷ ingreso. Precio sugerido = costo ÷ (1 − "+nfmt(cfg.margen)+" %), y luego se le suma el IVA. Las horas extra cuestan el CIF por hora del salón y se cobran al "+nfmt(cfg.hxPct)+" % del valor hora de la jornada completa. Meseros: 1 por cada "+nfmt(cfg.mesPax)+" personas; se suman a lo que paga el cliente y no se les asigna costo. Descuento del salón según el consumo de alimentos y bebidas: sin consumo 0 %; menor al valor del salón "+nfmt(cfg.d1)+" %; igual o mayor "+nfmt(cfg.d2)+" %; "+nfmt(cfg.x2)+" veces o más "+nfmt(cfg.d3)+" %. AyB: el ingreso es el consumo sin el impuesto al consumo ("+nfmt(cfg.impoc)+" %) y su costo se estima en "+nfmt(cfg.aybCosto)+" % de ese ingreso.";
     var sel=st.eq.length;$("eq-sum").textContent=sel?"· "+sel+" seleccionado"+(sel>1?"s":"")+" ("+pesos(r.pEq)+")":"· ninguno seleccionado";
     save();
