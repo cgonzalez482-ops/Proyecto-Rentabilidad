@@ -1,0 +1,4 @@
+# Netlify publica la carpeta raíz del repositorio tal cual (no hay que compilar nada).
+[build]
+  publish = "."
+  command = ""

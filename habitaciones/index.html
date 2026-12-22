@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto Rentabilidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Lato:wght@400;700&display=swap">
+<style>
+/* Estilo del Portafolio de Eventos 2026: bandas azul marino, cian y dorado, tipografía condensada.
+   Un solo tema claro, como el portafolio impreso. */
+:root{
+  --navy:#121a2b; --navy-2:#1c2740;
+  --cyan:#5ad1ef; --cyan-ink:#1688ad;
+  --gold:#c6aa7a; --gold-ink:#9a7b47;
+  --slate:#8e98aa;
+  --bg:#ffffff; --panel:#f5f6f8; --line:#e2e5ea; --ink:#121a2b; --muted:#667085;
+  --good:#17865a; --bad:#c2412d;
+  --display:"Barlow Condensed","Arial Narrow",ui-sans-serif,system-ui,sans-serif;
+  --body:"Lato",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+[hidden]{display:none!important}
+.in{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;letter-spacing:.01em;text-wrap:balance}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}
+.lbl{font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- banda superior ---------- */
+.band{background:var(--navy);color:#fff}
+.band .in{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:22px}
+.brand{display:grid;gap:2px;min-width:0}
+.brand h1{font-size:clamp(30px,5vw,44px);line-height:1;text-transform:uppercase}
+.session{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#cfd6e2}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);display:inline-block}
+.hero{background:var(--navy-2);color:#fff;border-top:1px solid rgba(255,255,255,.08)}
+.hero .in{display:flex;gap:28px 48px;flex-wrap:wrap;align-items:flex-end;padding-block:18px 22px}
+.stat{display:grid;gap:0}
+.stat b{font-family:var(--display);font-size:38px;line-height:1;color:var(--gold)}
+.stat span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#aeb8c9}
+.hero p{margin:0;max-width:52ch;color:#cfd6e2;font-size:14px;flex:1;min-width:240px}
+.datastatus{font-size:12px;color:#aeb8c9}
+
+/* ---------- botones ---------- */
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor;white-space:nowrap}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.band .btn{color:#fff}.band .btn:hover{background:#fff;color:var(--navy)}
+.btn.solid{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.solid:hover{background:var(--navy-2)}
+.btn.ghost{color:var(--muted);border-color:var(--line)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--ink)}
+.btn[disabled]{opacity:.5;cursor:default}
+
+main.in{display:grid;gap:40px;padding-block:36px 56px}
+section{display:grid;gap:14px;min-width:0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.sec-h h2{font-size:24px;text-transform:uppercase}
+.sec-h .tag{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan-ink)}
+
+/* ---------- selector de salones ---------- */
+.salones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sal{all:unset;cursor:pointer;display:grid;gap:6px;padding:16px 18px;background:var(--panel);border-top:3px solid var(--line);transition:border-color .15s,background .15s}
+.sal:hover{border-top-color:var(--slate)}
+.sal:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.sal .n{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;line-height:1.05}
+.sal .s{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan-ink)}
+.sal .p{display:flex;gap:14px;font-family:var(--display);font-weight:600;font-size:17px}
+.sal .p .m{color:var(--cyan-ink)}.sal .p .c{color:var(--gold-ink)}
+.sal .p small{display:block;font-family:var(--body);font-weight:400;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sal[aria-pressed="true"]{background:var(--navy);border-top-color:var(--cyan);color:#fff}
+.sal[aria-pressed="true"] .s{color:var(--cyan)}
+.sal[aria-pressed="true"] .p .m{color:var(--cyan)}.sal[aria-pressed="true"] .p .c{color:var(--gold)}
+.sal[aria-pressed="true"] .p small{color:#aeb8c9}
+
+/* ---------- ficha del salón (como la página del portafolio) ---------- */
+.ficha{border:1px solid var(--line);min-width:0}
+.ficha-h{background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 24px}
+.ficha-h .t{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;min-width:0}
+.ficha-h h2{font-size:clamp(26px,4vw,36px);text-transform:uppercase;line-height:1}
+.ficha-h .t span{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+.precios{display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap;min-width:0}
+.precio{display:grid;text-align:right}
+.precio b{font-family:var(--display);font-size:30px;line-height:1}
+.precio span{font-size:12px;color:#cfd6e2}
+.precio.m b{color:var(--cyan)}.precio.c b{color:var(--gold)}
+.precio+.precio{border-left:1px solid rgba(255,255,255,.18);padding-left:22px}
+.ficha-b{display:grid;grid-template-columns:240px minmax(0,1fr);min-width:0}
+.dims{background:var(--panel);padding:22px 24px;display:grid;gap:14px;align-content:start;border-right:1px solid var(--line)}
+.dims div{display:grid;gap:2px}
+.dims b{font-family:var(--display);font-size:21px;line-height:1.15}
+.dims span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.montajes{padding:22px 24px;display:grid;gap:12px;align-content:start;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{all:unset;cursor:pointer;display:grid;justify-items:center;gap:4px;padding:14px 8px 12px;background:var(--panel);border-top:3px solid var(--slate);text-align:center}
+.tile:nth-child(4n+1){border-top-color:var(--cyan)}.tile:nth-child(4n+2){border-top-color:var(--gold)}.tile:nth-child(4n+3){border-top-color:var(--slate)}.tile:nth-child(4n+4){border-top-color:var(--cyan)}
+.tile svg{width:30px;height:22px;color:var(--ink)}
+.tile b{font-family:var(--display);font-size:34px;line-height:1}
+.tile:nth-child(4n+1) b,.tile:nth-child(4n+4) b{color:var(--cyan-ink)}
+.tile:nth-child(4n+2) b{color:var(--gold-ink)}
+.tile span{font-size:13px}
+.tile:hover{background:#eceef2}
+.tile:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.tile[aria-pressed="true"]{background:var(--navy);color:#fff}
+.tile[aria-pressed="true"] svg{color:#fff}
+.tile[aria-pressed="true"] b{color:var(--cyan)!important}
+
+/* ---------- controles ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:22px 36px;align-items:flex-end}
+.ctl{display:grid;gap:8px;justify-items:start}
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{all:unset;cursor:pointer;padding:10px 16px;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line)}
+.stepper button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:var(--navy)}
+.stepper button:hover{background:var(--panel)}
+.stepper button:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.stepper output,.stepper input.step-in{all:unset;min-width:64px;width:72px;text-align:center;font-family:var(--display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stepper input.step-in::-webkit-inner-spin-button,.stepper input.step-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper input.step-in{-moz-appearance:textfield}
+.stepper input.step-in:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.hint{font-size:12px;color:var(--muted)}
+
+details.box{border:1px solid var(--line)}
+details.box>summary{cursor:pointer;list-style:none;padding:14px 18px;font-family:var(--display);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;gap:12px}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::after{content:"+";color:var(--muted)}
+details.box[open]>summary::after{content:"–"}
+details.box>summary .sub{font-family:var(--body);font-weight:400;font-size:13px;text-transform:none;letter-spacing:0;color:var(--muted);flex:1}
+.eq-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;padding:0 18px 14px}
+.eq-list label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;padding:10px 0;border-bottom:1px solid var(--line)}
+.eq-list label span{flex:1;min-width:0}
+.eq-list label b{font-weight:700;color:var(--cyan-ink);font-variant-numeric:tabular-nums}
+.eq-list input{accent-color:var(--navy);margin-top:3px}
+
+/* ---------- resultado ---------- */
+.result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border:1px solid var(--line)}
+.verdict{background:var(--navy);color:#fff;padding:26px 28px;display:grid;gap:12px;align-content:start}
+.verdict .lbl{color:#aeb8c9}
+.badge{justify-self:start;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.14em;text-transform:uppercase;padding:5px 12px;border:1px solid currentColor}
+.badge.ok{color:var(--cyan)}.badge.no{color:#ff9b88}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(44px,7vw,64px);line-height:.95;color:var(--gold);font-variant-numeric:tabular-nums}
+.verdict .sub{color:#cfd6e2;font-size:14px}
+.warn{font-size:13px;color:#ffc9bf;border-left:2px solid #ff9b88;padding-left:10px}
+.result dl{margin:0;padding:18px 28px;display:grid}
+dl{margin:0}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+dl div:last-child{border-bottom:0}
+dt{color:var(--muted)}dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+dl .tot dt,dl .tot dd{color:var(--ink);font-weight:700}
+dl .tot{border-bottom-color:var(--ink)}
+
+.limits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.limit{background:var(--panel);padding:16px 18px;border-top:3px solid var(--slate);display:grid;gap:2px;align-content:start}
+.limit:nth-child(1){border-top-color:var(--cyan)}.limit:nth-child(2){border-top-color:var(--gold)}.limit:nth-child(4){border-top-color:var(--cyan)}
+.limit .v{font-family:var(--display);font-weight:700;font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums}
+.limit .t{font-size:12.5px;color:var(--muted)}
+
+.legend{display:flex;gap:18px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.legend .dash{width:16px;height:0;border-top:2px dashed var(--gold-ink);vertical-align:3px}
+.chart{overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.chart text{font-family:var(--body);fill:var(--muted);font-size:11px}
+
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px;border-bottom:2px solid var(--navy);white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid var(--line)}
+table.cmp{min-width:760px}
+table.cmp td{font-variant-numeric:tabular-nums}
+table.cmp td:not(:first-child),table.cmp th:not(:first-child){text-align:right}
+table.cmp tr.sel td{background:var(--panel);font-weight:700}
+table.cmp tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--cyan)}
+table.cmp .neg{color:var(--bad)}
+
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;padding:0 18px 18px}
+.note{font-size:13px;color:var(--muted);max-width:75ch;padding:0 18px 18px;margin:0}
+
+/* ---------- inicio de sesión y administración ---------- */
+.panel{border:1px solid var(--line);border-top:3px solid var(--cyan);background:var(--bg);padding:26px 28px;display:grid;gap:22px}
+.panel h2{font-size:26px;text-transform:uppercase}
+.login{max-width:440px}
+form{display:grid;gap:14px}
+.field{display:grid;gap:6px;min-width:0}
+.field label,.field .lbl2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+input[type=text],input[type=email],input[type=password],input[type=number],select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);padding:10px 12px;font-variant-numeric:tabular-nums;border-radius:0}
+input:focus,select:focus{outline:2px solid var(--cyan);outline-offset:0;border-color:var(--cyan)}
+.msg{font-size:13px;padding:10px 12px;border:1px solid var(--line);color:var(--muted)}
+.msg.err{color:var(--bad);border-color:var(--bad)}.msg.ok{color:var(--good);border-color:var(--good)}
+.row-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.group{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:18px}
+.group h3{font-size:19px;text-transform:uppercase}
+.group p{margin:0;font-size:13px;color:var(--muted)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tbl.admin table{min-width:900px}
+.tbl.admin td input{padding:8px 9px;min-width:80px}
+.tbl.admin td:first-child input{min-width:220px}
+.tbl.admin td.r{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted);white-space:nowrap}
+.savebar{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-top:1px solid var(--line);margin:0 -28px -26px;padding:14px 28px calc(14px + env(safe-area-inset-bottom,0px))}
+.status{font-size:13px;color:var(--muted)}
+
+footer.in{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-block:18px 28px}
+
+@media (max-width:860px){
+  .salones{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ficha-b{grid-template-columns:1fr}
+  .dims{border-right:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(3,minmax(0,1fr))}
+  .result{grid-template-columns:1fr}
+  .limits{grid-template-columns:1fr 1fr}
+  .grid4{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+  .salones{grid-template-columns:1fr}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eq-list,.cols{grid-template-columns:1fr}
+  .dims{grid-template-columns:1fr 1fr}
+  .precios{gap:14px}.precio+.precio{padding-left:14px}
+  .precio b{font-size:24px}.precio{text-align:left}
+  .ficha-h{padding-top:16px;padding-bottom:16px}
+  .ficha-h,.montajes,.dims,.verdict,.result dl,.panel{padding-left:18px;padding-right:18px}
+  .savebar{margin:0 -18px -26px;padding-left:18px;padding-right:18px}
+  .grid3{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+/* ---------- adaptación para habitaciones ---------- */
+:root{--brown:var(--navy);--surface:var(--panel);--on-brown:#fff}
+.label{font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rgroup{grid-column:1/-1;font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan-ink);margin-top:8px}
+.rgroup:first-child{margin-top:0}
+.room{all:unset;cursor:pointer;display:grid;gap:8px;padding:16px 18px;background:var(--panel);border-top:3px solid var(--line);transition:border-color .15s,background .15s}
+.room:nth-child(4n+1){border-top-color:var(--cyan)}.room:nth-child(4n+2){border-top-color:var(--gold)}.room:nth-child(4n+3){border-top-color:var(--slate)}.room:nth-child(4n+4){border-top-color:var(--cyan)}
+.room:hover{background:#eceef2}
+.room:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.room .n{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;line-height:1.05}
+.room .p{font-family:var(--display);font-weight:600;font-size:17px;color:var(--cyan-ink);font-variant-numeric:tabular-nums}
+.room[aria-pressed="true"]{background:var(--navy);color:#fff}
+.room[aria-pressed="true"] .p{color:var(--gold)}
+.controls{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:flex-end}
+.ctl{display:grid;gap:8px;justify-items:start}
+.verdict .label{color:#aeb8c9}
+.result dl small{font-size:11px;color:var(--muted)}
+.limits{grid-template-columns:repeat(3,minmax(0,1fr))}
+.limit:nth-child(3){border-top-color:var(--cyan)}
+details.box .cols{padding-top:4px}
+.login{width:100%;justify-self:start}
+.tbl:not(.admin) table{min-width:760px}
+@media (max-width:860px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.limits{grid-template-columns:1fr}}
+@media (max-width:520px){.rooms{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <div class="brand">
+      <span class="eyebrow">Hotel Chicamocha · Alojamiento 2026</span>
+      <h1>Proyecto Rentabilidad</h1>
+    </div>
+    <div class="session" id="session">
+      <button class="btn" id="btn-login" type="button">Iniciar sesión</button>
+    </div>
+  </div>
+</header>
+<div class="hero">
+  <div class="in">
+    <div class="stat"><b>160</b><span>Habitaciones</span></div>
+    <div class="stat"><b id="st-tipos">4</b><span>Habitaciones del portafolio</span></div>
+    <div class="stat"><b id="st-cargo">$95.000</b><span>Persona adicional</span></div>
+    <p>Elige el tipo de habitación y cuántas personas la van a ocupar. Verás lo que paga el huésped, lo que le cuesta al hotel y si la noche deja ganancia. <span class="datastatus" id="data-status"></span></p>
+  </div>
+</div>
+
+<main class="in">
+  <!-- INICIO DE SESIÓN -->
+  <section class="panel login" id="login-panel" hidden aria-labelledby="h-login">
+    <h2 id="h-login">Iniciar sesión</h2>
+    <p class="sub" id="login-intro" style="margin:0">Ingresa con el correo y la contraseña que te dio el administrador para editar tarifas, impuestos, personas y costos.</p>
+    <form id="login-form" autocomplete="on">
+      <div class="field"><label for="in-user">Correo</label><input type="email" id="in-user" autocomplete="username" required></div>
+      <div class="field"><label for="in-pass">Contraseña</label><input type="password" id="in-pass" autocomplete="current-password" required></div>
+      <div class="msg" id="login-msg" hidden></div>
+      <div class="row-actions">
+        <button class="btn solid" type="submit" id="login-submit">Entrar</button>
+        <button class="btn ghost" type="button" id="login-cancel">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- PANEL DE ADMINISTRACIÓN -->
+  <section class="panel" id="admin-panel" hidden aria-labelledby="h-admin">
+    <div class="top">
+      <div style="display:grid;gap:4px"><span class="label">Administración</span><h2 id="h-admin">Editar datos</h2></div>
+      <button class="btn ghost" type="button" id="admin-close">Ocultar panel</button>
+    </div>
+    <form id="cfg-form" novalidate>
+      <div class="group">
+        <h3>Habitaciones</h3>
+        <p>Valores por habitación-noche de la ficha técnica 2026.</p>
+        <div class="tbl admin"><table style="min-width:1250px">
+          <thead><tr><th>Nombre</th><th>Tarifa ($)</th><th>Pax incluidas</th><th>Máx. permitido</th><th>Colchón / sábanas / toallas ($)</th><th>Zonas húmedas ($)</th><th>Mantenimiento ($)</th><th>Lavandería ($)</th><th>Mano de obra ($)</th></tr></thead>
+          <tbody id="cfg-rooms"></tbody>
+        </table></div>
+      </div>
+      <div class="group">
+        <h3>Personas e impuestos</h3>
+        <div class="grid4">
+          <div class="field"><label for="c-cdes">Venta al huésped: desayuno por persona, con INC ($)</label><input type="number" id="c-cdes" min="0" step="1"></div>
+          <div class="field"><label for="c-caloj">Persona adicional: alojamiento ($)</label><input type="number" id="c-caloj" min="0" step="1"></div>
+          <div class="field"><label for="c-desc">Descuento persona menos ($)</label><input type="number" id="c-desc" min="0" step="1"></div>
+          <div class="field"><label for="c-desayuno">Costo del desayuno por persona ($)</label><input type="number" id="c-desayuno" min="0" step="any"></div>
+          <div class="field"><label for="c-incdes">INC del desayuno (%)</label><input type="number" id="c-incdes" min="0" max="100" step="any"></div>
+          <div class="field"><label for="c-imp">IVA sobre la tarifa (%)</label><input type="number" id="c-imp" min="0" max="100" step="0.01"></div>
+        </div>
+      </div>
+      <div class="group">
+        <h3>Servicios públicos e internet</h3>
+        <p>Costo por habitación-noche = (valor del recibo − resta) × % ÷ habitaciones ocupadas por noche ÷ días.</p>
+        <div class="tbl"><table>
+          <thead><tr><th>Servicio</th><th>Valor recibo ($)</th><th>Resta ($)</th><th>%</th><th>Días</th><th>Por noche</th></tr></thead>
+          <tbody id="cfg-serv"></tbody>
+        </table></div>
+        <div class="grid4">
+          <div class="field"><label for="c-div">Habitaciones ocupadas por noche</label><input type="number" id="c-div" min="1" step="any"></div>
+        </div>
+      </div>
+      <div class="savebar">
+        <span class="status" id="save-status">Los cambios se ven en el simulador al instante. Guarda para que todos los vean.</span>
+        <div class="row-actions">
+          <button class="btn ghost" type="button" id="btn-reset">Restablecer originales</button>
+          <button class="btn solid" type="submit" id="btn-save">Guardar cambios</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="h-hab">
+    <div class="sec-h"><h2 id="h-hab">01 · ¿En qué habitación quieres hospedarte?</h2><span class="tag">Tarifa por noche, IVA incluido</span></div>
+    <div class="rooms" id="rooms" role="group" aria-labelledby="h-hab"></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>02 · Personas</h2></div>
+    <div class="controls">
+      <div class="ctl">
+        <span class="label" id="h-pax">¿Cuántas personas van a ocupar esta habitación?</span>
+        <div class="stepper" role="group" aria-labelledby="h-pax">
+          <button id="menos" type="button" aria-label="Una persona menos">−</button>
+          <output id="pax" aria-live="polite">2</output>
+          <button id="mas" type="button" aria-label="Una persona más">+</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="label" id="h-modo">Persona adicional</span>
+        <div class="seg" role="group" aria-labelledby="h-modo">
+          <button id="m-con" type="button" aria-pressed="true">Se cobra</button>
+          <button id="m-sin" type="button" aria-pressed="false">Tarifa fija</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>03 · Rentabilidad de la noche</h2></div>
+  <div class="result" aria-live="polite">
+    <div class="verdict">
+      <span class="label" id="r-titulo"></span>
+      <span class="badge" id="r-badge"></span>
+      <div><div class="big" id="r-util"></div><div class="sub">utilidad de la noche · margen <span id="r-margen"></span></div></div>
+      <div class="sub" id="r-sit"></div>
+      <div class="warn" id="r-warn" hidden></div>
+    </div>
+    <dl>
+      <div><dt>Tarifa sin IVA</dt><dd id="r-precio"></dd></div>
+      <div id="r-imp-row"><dt id="r-imp-t">Impuesto</dt><dd id="r-imp"></dd></div>
+      <div class="tot"><dt>El huésped paga</dt><dd id="r-total"></dd></div>
+      <div><dt>Por persona</dt><dd id="r-pp"></dd></div>
+      <div><dt>Venta al huésped <small id="r-vh-t"></small></dt><dd id="r-vh"></dd></div>
+      <div><dt>Costo de desayuno <small id="r-des-t"></small></dt><dd id="r-des"></dd></div>
+      <div><dt>Costo de la habitación <small>(servicios, mano de obra, lavandería, zonas húmedas, mantenimiento y colchón)</small></dt><dd id="r-hab"></dd></div>
+      <div class="tot"><dt>Costo total para el hotel</dt><dd id="r-costo"></dd></div>
+    </dl>
+  </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>04 · Límites de personas</h2></div>
+    <div class="limits">
+      <div class="limit"><span class="v" id="l-max"></span><span class="t">máximo permitido en la habitación</span></div>
+      <div class="limit"><span class="v" id="l-min"></span><span class="t">mínimo de personas para que sea rentable</span></div>
+      <div class="limit"><span class="v" id="l-rent"></span><span class="t" id="l-rent-t">máximo de personas para seguir siendo rentable</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>05 · Utilidad según el número de personas</h2></div>
+    <div class="legend"><span><i style="background:var(--navy)"></i>Rentable</span><span><i style="background:var(--bad)"></i>Pierde plata</span><span><i style="background:var(--line)"></i>Supera la capacidad</span></div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <details class="box">
+    <summary>Cómo se calcula</summary>
+    <div class="cols">
+      <div>
+        <span class="label">Servicios por habitación-noche</span>
+        <dl id="d-serv"></dl>
+      </div>
+      <div>
+        <span class="label">Esta habitación</span>
+        <dl id="d-hab"></dl>
+      </div>
+    </div>
+    <p class="note" id="d-nota"></p>
+  </details>
+
+</main>
+<footer class="in">Habitaciones: Portafolio de Habitaciones 2026. Costos: Ficha técnica de habitación 2026. Servicios repartidos entre 40 habitaciones ocupadas por noche (160 × 25 %). La utilidad se calcula sobre la tarifa sin impuesto; el impuesto no es ingreso del hotel.</footer>
+<script>
+(function(){
+  "use strict";
+  // ================= VALORES ORIGINALES =================
+  var DEF = {
+    // Nombres: Portafolio de Habitaciones 2026. Costos: Ficha técnica de habitación 2026
+    // (hoja «Analisis Hab 2026»: Sencilla = columna D, Doble/Twin = F, Triple = G, Junior Suite = J, Suites Temáticas = L).
+    // col = provisión uso colchón/sábanas/toallas, zon = zonas húmedas, man = mantenimiento,
+    // lav = lavandería, mo = mano de obra por habitación-noche.
+    rooms: [
+      {n:"Habitación Estándar Sencilla",   tarifa:220000, base:1, max:2, col:6944.44, zon:5000, man:7000, lav:12550, mo:13333.33},
+      {n:"Habitación Estándar Doble/Twin", tarifa:253000, base:2, max:2, col:8680.56, zon:5000, man:7000, lav:16315, mo:16000},
+      {n:"Habitación Estándar Triple",     tarifa:323000, base:3, max:3, col:11250,   zon:5000, man:7000, lav:18825, mo:20000},
+      {n:"Habitación Junior Suite",        tarifa:425000, base:2, max:2, col:11250,   zon:5000, man:7000, lav:18825, mo:21333.33},
+      {n:"Suite Barichara", g:"Suites Temáticas", tarifa:472000, base:2, max:2, col:15000, zon:5000, man:7000, lav:21335, mo:29333.33},
+      {n:"Suite San Gil", g:"Suites Temáticas", tarifa:472000, base:2, max:2, col:15000, zon:5000, man:7000, lav:21335, mo:29333.33},
+      {n:"Suite Curití", g:"Suites Temáticas", tarifa:472000, base:2, max:2, col:15000, zon:5000, man:7000, lav:21335, mo:29333.33},
+      {n:"Suite Girón", g:"Suites Temáticas", tarifa:472000, base:2, max:2, col:15000, zon:5000, man:7000, lav:21335, mo:29333.33},
+      {n:"Suite Empresarial", g:"Suites Temáticas", tarifa:472000, base:2, max:2, col:15000, zon:5000, man:7000, lav:21335, mo:29333.33},
+      {n:"Suite Familiar", g:"Suites Temáticas", tarifa:472000, base:2, max:2, col:15000, zon:5000, man:7000, lav:21335, mo:29333.33},
+      {n:"Suite Spa", g:"Suites Temáticas", tarifa:472000, base:2, max:2, col:15000, zon:5000, man:7000, lav:21335, mo:29333.33},
+      {n:"Suite Nupcial", g:"Suites Temáticas", tarifa:472000, base:2, max:2, col:15000, zon:5000, man:7000, lav:21335, mo:29333.33}
+    ],
+    cargo:95000, cargoDes:40000, cargoAloj:55000, desc:55000, desayuno:20000, incDes:8, recibeDes:20000, impuesto:19,
+    // Costo por habitación-noche = (valor − resta) × % ÷ habitaciones ocupadas ÷ días
+    serv: [
+      {n:"Energía",    valor:31000000, resta:0, pct:60, dias:30},
+      {n:"Agua",       valor:11500000, resta:0, pct:60, dias:30},
+      {n:"Gas",        valor:10500000, resta:0, pct:30, dias:30},
+      {n:"Televisión", valor:2525000,  resta:0, pct:90, dias:30},
+      {n:"Internet",   valor:777000,   resta:0, pct:80, dias:360}
+    ],
+    divisor:40, ver:12
+  };
+  var MAX_PAX = 12;
+  function clone(o){return JSON.parse(JSON.stringify(o))}
+  var cfg = clone(DEF);
+
+  // ================= UTILIDADES =================
+  function $(id){return document.getElementById(id)}
+  function num(v,d){v=Number(v);return isFinite(v)?v:d}
+  function pesos(x){var s=Math.round(Math.abs(x)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");return (x<0?"−":"")+"$"+s}
+  function pct(x){return (x*100).toFixed(1).replace(".",",")+" %"}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function row(t,v){return '<div><dt>'+t+'</dt><dd>'+v+'</dd></div>'}
+  
+  // Normaliza datos guardados contra los originales (datos compartidos = no confiables)
+  function sane(d){
+    var c=clone(DEF); if(!d||typeof d!=="object"||d.ver!==12)return c;
+    ["cargoDes","cargoAloj","desc","desayuno","incDes","recibeDes","impuesto","divisor"].forEach(function(k){c[k]=Math.max(0,num(d[k],c[k]))});
+    c.cargo=c.cargoDes+c.cargoAloj;
+    c.divisor=Math.max(1,c.divisor); c.impuesto=Math.min(100,c.impuesto);
+    if(Array.isArray(d.rooms)&&d.rooms.length){
+      c.rooms=d.rooms.slice(0,20).map(function(r,i){var o=DEF.rooms[i]||DEF.rooms[DEF.rooms.length-1];r=r||{};return {
+        n:String(r.n||o.n).slice(0,60), g:o.g||"", tarifa:Math.max(0,num(r.tarifa,o.tarifa)), base:Math.max(1,Math.round(num(r.base,o.base))),
+        max:Math.max(1,Math.round(num(r.max,o.max))), col:Math.max(0,num(r.col,o.col)), zon:Math.max(0,num(r.zon,o.zon)),
+        man:Math.max(0,num(r.man,o.man)), lav:Math.max(0,num(r.lav,o.lav)), mo:Math.max(0,num(r.mo,o.mo))}});
+    }
+    if(Array.isArray(d.serv)&&d.serv.length){
+      c.serv=d.serv.slice(0,10).map(function(s,i){var o=DEF.serv[i]||{n:"Servicio",valor:0,resta:0,pct:100,dias:30};s=s||{};return {
+        n:String(s.n||o.n).slice(0,40), valor:Math.max(0,num(s.valor,o.valor)), resta:Math.max(0,num(s.resta,o.resta)), pct:Math.max(0,num(s.pct,o.pct)), dias:Math.max(1,num(s.dias,o.dias))}});
+    }
+    return c;
+  }
+
+  // ================= CÁLCULO =================
+  function servNoche(s){return (s.valor-s.resta)*(s.pct/100)/cfg.divisor/s.dias}
+  function totalServ(){return cfg.serv.reduce(function(a,s){return a+servNoche(s)},0)}
+  function mo(h){return h.mo}
+  function desCosto(){return cfg.desayuno}
+  function habFijo(h){return mo(h)+h.lav+h.zon+h.man}
+  function calc(h,pax,con){
+    var precio,fijo,cpp,S=totalServ();
+    if(con){
+      var d=pax-h.base;
+      precio=d>=0?h.tarifa+d*cfg.cargo:Math.max(h.tarifa+d*cfg.desc,0);
+      fijo=S+habFijo(h); cpp=h.col/h.base+desCosto();
+    }else{
+      precio=h.tarifa; fijo=habFijo(h); cpp=S/h.base+h.col/h.base+desCosto();
+    }
+    var imp=precio*cfg.impuesto/100, costo=fijo+pax*cpp, u=precio-costo;
+    return {precio:precio,imp:imp,total:precio+imp,fijo:fijo,cpp:cpp,varc:pax*cpp,costo:costo,util:u,margen:precio?u/precio:0,ok:u>0};
+  }
+  function minRentable(h,c){for(var p=1;p<=h.max;p++){if(calc(h,p,c).ok)return p}return null}
+  function maxRentable(h,c){
+    if(c){var r=calc(h,h.base,c),m=cfg.cargo-r.cpp; if(m>=0)return r.ok?Infinity:null;
+      if(!r.ok)return minRentable(h,c)?minRentable(h,c):null;
+      return h.base+Math.floor(r.util/-m);}
+    var x=calc(h,1,false); var v=Math.floor((h.tarifa-x.fijo)/x.cpp); return v>=1?v:null;
+  }
+
+  // ================= SIMULADOR =================
+  var st={h:0,pax:2,con:true};
+  try{var sv=JSON.parse(localStorage.getItem("rph")||"null"); if(sv){st.h=sv.h|0;st.pax=Math.min(Math.max(sv.pax|0,1),MAX_PAX)||2;st.con=sv.con!==false}}catch(e){}
+  function save(){try{localStorage.setItem("rph",JSON.stringify(st))}catch(e){}}
+
+  function tarTxt(h){return (h.tarifa>0?pesos(h.tarifa*(1+cfg.impuesto/100))+(cfg.impuesto>0?" IVA incl.":""):"Sin precio")+" · "+h.base+" pax incluid"+(h.base>1?"as":"a")}
+  function buildRooms(){
+    var el=$("rooms"); el.innerHTML="";
+    var gPrev=null;
+    cfg.rooms.forEach(function(h,i){
+      var g=h.g||"Habitaciones";
+      if(g!==gPrev){var gh=document.createElement("h3");gh.className="rgroup";gh.textContent=g;el.appendChild(gh);gPrev=g}
+      var b=document.createElement("button");
+      b.type="button";b.className="room";b.id="hab-"+i;
+      var n=document.createElement("span");n.className="n";n.textContent=h.n;
+      var p=document.createElement("span");p.className="p";p.textContent=tarTxt(h);
+      b.appendChild(n);b.appendChild(p);
+      b.addEventListener("click",function(){st.h=i;render()});
+      el.appendChild(b);
+    });
+  }
+  $("menos").addEventListener("click",function(){if(st.pax>1){st.pax--;render()}});
+  $("mas").addEventListener("click",function(){if(st.pax<MAX_PAX){st.pax++;render()}});
+  $("m-con").addEventListener("click",function(){st.con=true;render()});
+  $("m-sin").addEventListener("click",function(){st.con=false;render()});
+
+  function niceStep(r){var e=Math.pow(10,Math.floor(Math.log10(r||1))),f=r/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e}
+  function short(v){var a=Math.abs(v),t=a>=1e6?(a/1e6).toFixed(1).replace(".",",")+" M":a>=1e3?Math.round(a/1e3)+" mil":Math.round(a);return (v<0?"−":"")+"$"+t}
+  function chart(h){
+    var W=720,H=240,L=64,R=12,T=14,B=30,vals=[];
+    for(var p=1;p<=MAX_PAX;p++)vals.push(calc(h,p,st.con).util);
+    var mx=Math.max.apply(null,vals.concat([0])),mn=Math.min.apply(null,vals.concat([0]));
+    var step=niceStep((mx-mn)/4||1); mx=Math.ceil(mx/step)*step; mn=Math.floor(mn/step)*step; if(mx===mn)mx=mn+step;
+    function y(v){return T+(mx-v)/(mx-mn)*(H-T-B)}
+    var bw=(W-L-R)/MAX_PAX,s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Utilidad por número de personas">';
+    for(var g=mn;g<=mx+step/2;g+=step){
+      s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="var(--line)" stroke-width="'+(Math.abs(g)<1e-6?1.5:0.6)+'"/>';
+      s+='<text x="'+(L-8)+'" y="'+(y(g)+4)+'" text-anchor="end">'+short(g)+'</text>';
+    }
+    vals.forEach(function(v,i){
+      var p=i+1,x=L+i*bw+bw*0.18,w=bw*0.64,y0=y(0),yv=y(v);
+      var col=p>h.max?"var(--line)":(v>0?"var(--navy)":"var(--bad)");
+      s+='<rect x="'+x+'" y="'+Math.min(y0,yv)+'" width="'+w+'" height="'+Math.max(Math.abs(yv-y0),1)+'" rx="2" fill="'+col+'" fill-opacity="'+(p===st.pax?1:0.55)+'"/>';
+      s+='<text x="'+(x+w/2)+'" y="'+(H-10)+'" text-anchor="middle"'+(p===st.pax?' style="fill:var(--ink);font-weight:700"':'')+'>'+p+'</text>';
+    });
+    $("chart").innerHTML=s+"</svg>";
+  }
+
+  function render(){
+    if(st.h>=cfg.rooms.length)st.h=0;
+    if($("rooms").querySelectorAll(".room").length!==cfg.rooms.length)buildRooms();
+    cfg.rooms.forEach(function(h,i){var b=$("hab-"+i);b.setAttribute("aria-pressed",i===st.h);
+      b.firstChild.textContent=h.n;b.lastChild.textContent=tarTxt(h)});
+    var h=cfg.rooms[st.h], r=calc(h,st.pax,st.con);
+    $("m-con").textContent="Se cobra "+pesos(cfg.cargo);
+    $("st-tipos").textContent=cfg.rooms.length;$("st-cargo").textContent=pesos(cfg.cargo);
+    $("m-con").setAttribute("aria-pressed",st.con);$("m-sin").setAttribute("aria-pressed",!st.con);
+    $("pax").textContent=st.pax;
+
+    $("r-titulo").textContent=h.n+" · "+st.pax+" persona"+(st.pax>1?"s":"");
+    var sinP=!(h.tarifa>0);
+    var b=$("r-badge");b.textContent=sinP?"Sin precio":(r.ok?"Rentable":"No rentable");b.className="badge "+(sinP?"":(r.ok?"ok":"no"));
+    $("r-util").textContent=sinP?"—":pesos(r.util);$("r-margen").textContent=sinP?"—":pct(r.margen);
+    var sit=st.pax>h.max?"Más personas de las permitidas":(st.pax<h.base?"Menos personas de las incluidas en la tarifa":"Dentro de lo permitido");
+    $("r-sit").textContent=sit+(st.con?"":" · tarifa fija, sin cobro adicional");
+    var w=$("r-warn");
+    if(sinP){w.hidden=false;w.textContent="Esta habitación todavía no tiene tarifa. Por ahora solo se muestran sus costos; agrega la tarifa en el panel para ver la utilidad.";}
+    else if(st.pax>h.max){w.hidden=false;w.textContent="Supera las "+h.max+" personas permitidas. Aunque los números den, no se debe aceptar por seguridad y normas del hotel.";}else w.hidden=true;
+    $("r-precio").textContent=sinP?"Sin precio":pesos(r.precio);
+    $("r-imp-row").hidden=!(cfg.impuesto>0);
+    $("r-imp-t").textContent="IVA ("+String(cfg.impuesto).replace(".",",")+" %)";
+    $("r-imp").textContent=pesos(r.imp);
+    $("r-total").textContent=sinP?"—":pesos(r.total);
+    $("r-pp").textContent=sinP?"—":pesos(r.total/st.pax);
+    var vb=cfg.cargoDes/(1+cfg.incDes/100);
+    $("r-vh").textContent=pesos(st.pax*cfg.cargoDes)+" ("+st.pax+" × "+pesos(cfg.cargoDes)+")";
+    $("r-vh-t").textContent="(desayuno incluido con la habitación: base "+pesos(vb)+" + INC "+pesos(cfg.cargoDes-vb)+")";
+    var des=st.pax*desCosto();
+    $("r-des").textContent=pesos(des)+" ("+st.pax+" × "+pesos(desCosto())+")";
+    $("r-des-t").textContent="(precio "+pesos(cfg.desayuno)+" · INC ("+String(cfg.incDes).replace(".",",")+" %) "+pesos(cfg.desayuno*cfg.incDes/100)+")";
+    $("r-hab").textContent=pesos(r.costo-des);
+    $("r-costo").textContent=pesos(r.costo);
+
+    $("l-max").textContent=h.max;
+    var mi=sinP?null:minRentable(h,st.con);$("l-min").textContent=mi===null?"—":mi;
+    var ma=sinP?null:maxRentable(h,st.con);
+    $("l-rent").textContent=ma===Infinity?"Sin límite":(ma===null?"—":ma);
+    $("l-rent-t").textContent=ma===Infinity?"cada persona extra paga más de lo que cuesta; el límite real es la capacidad":(ma===null?(sinP?"falta la tarifa":"no es rentable con estos datos"):"máximo de personas para seguir siendo rentable (desde "+(ma+1)+" pierde plata)");
+
+    var ds="";cfg.serv.forEach(function(s){ds+=row(esc(s.n),pesos(servNoche(s)))});ds+=row("<b>Total</b>","<b>"+pesos(totalServ())+"</b>");$("d-serv").innerHTML=ds;
+    $("d-hab").innerHTML=row("Tarifa",(h.tarifa>0?pesos(h.tarifa):"Sin precio")+" ("+h.base+" pax)")
+      +row("Mano de obra",pesos(mo(h)))
+      +row("Lavandería",pesos(h.lav))+row("Zonas húmedas",pesos(h.zon))+row("Mantenimiento",pesos(h.man))
+      +row("Provisión uso colchón / sábanas / toallas",pesos(h.col))+row("Venta al huésped: desayuno por persona",pesos(cfg.cargoDes)+" (base "+pesos(cfg.cargoDes/(1+cfg.incDes/100))+" + INC "+pesos(cfg.cargoDes-cfg.cargoDes/(1+cfg.incDes/100))+")")+row("Costo del desayuno por persona",pesos(desCosto()))+row("INC del desayuno ("+String(cfg.incDes).replace(".",",")+" %)",pesos(cfg.desayuno*cfg.incDes/100))+row("Costo por persona",pesos(r.cpp));
+    $("d-nota").textContent="Utilidad = tarifa sin impuesto − (costo fijo + personas × costo por persona). Con cobro adicional, cada persona por encima de las incluidas paga "+pesos(cfg.cargo)+" ("+pesos(cfg.cargoDes)+" de desayuno y "+pesos(cfg.cargoAloj)+" de alojamiento)"+" y cada persona de menos descuenta "+pesos(cfg.desc)+". Con tarifa fija, el huésped paga siempre la tarifa y cada persona gasta su parte de servicios, provisión de colchón y desayuno."+(cfg.impuesto>0?" El impuesto ("+String(cfg.impuesto).replace(".",",")+" %) se suma a lo que paga el huésped y no es ingreso del hotel.":"");
+    if(sinP)$("chart").innerHTML='<p class="hint" style="margin:0">La gráfica aparece cuando la habitación tenga tarifa.</p>';else chart(h);
+    save();
+    if(!$("admin-panel").hidden)paintServPreview();
+  }
+
+  // ================= PANEL DE ADMINISTRACIÓN =================
+  var GEN={"c-cdes":"cargoDes","c-caloj":"cargoAloj","c-desc":"desc","c-desayuno":"desayuno","c-incdes":"incDes","c-imp":"impuesto","c-div":"divisor"};
+  var dirty=false;
+  function fillForm(){
+    for(var id in GEN)$(id).value=cfg[GEN[id]];
+    var tb=$("cfg-rooms");tb.innerHTML="";
+    cfg.rooms.forEach(function(h,i){
+      var tr=document.createElement("tr");
+      tr.innerHTML='<td><input type="text" id="cr-n-'+i+'" aria-label="Nombre habitación '+(i+1)+'"></td>'
+        +'<td><input type="number" min="0" step="1" id="cr-t-'+i+'" aria-label="Tarifa"></td>'
+        +'<td><input type="number" min="1" step="1" id="cr-b-'+i+'" aria-label="Pax incluidas"></td>'
+        +'<td><input type="number" min="1" step="1" id="cr-m-'+i+'" aria-label="Máximo permitido"></td>'
+        +'<td><input type="number" min="0" step="any" id="cr-c-'+i+'" aria-label="Provisión colchón"></td>'
+        +'<td><input type="number" min="0" step="any" id="cr-z-'+i+'" aria-label="Zonas húmedas"></td>'
+        +'<td><input type="number" min="0" step="any" id="cr-a-'+i+'" aria-label="Mantenimiento"></td>'
+        +'<td><input type="number" min="0" step="any" id="cr-l-'+i+'" aria-label="Lavandería"></td>'
+        +'<td><input type="number" min="0" step="any" id="cr-f-'+i+'" aria-label="Mano de obra"></td>';
+      tb.appendChild(tr);
+      $("cr-n-"+i).value=h.n;$("cr-t-"+i).value=h.tarifa;$("cr-b-"+i).value=h.base;$("cr-m-"+i).value=h.max;$("cr-c-"+i).value=h.col;$("cr-z-"+i).value=h.zon;$("cr-a-"+i).value=h.man;$("cr-l-"+i).value=h.lav;$("cr-f-"+i).value=h.mo;
+    });
+    var ts=$("cfg-serv");ts.innerHTML="";
+    cfg.serv.forEach(function(s,i){
+      var tr=document.createElement("tr");
+      tr.innerHTML='<td><input type="text" id="cs-n-'+i+'" aria-label="Servicio"></td>'
+        +'<td><input type="number" min="0" step="any" id="cs-v-'+i+'" aria-label="Valor recibo"></td>'
+        +'<td><input type="number" min="0" step="1" id="cs-r-'+i+'" aria-label="Resta"></td>'
+        +'<td><input type="number" min="0" step="any" id="cs-p-'+i+'" aria-label="Porcentaje"></td>'
+        +'<td><input type="number" min="1" step="1" id="cs-d-'+i+'" aria-label="Días"></td>'
+        +'<td class="r" id="cs-x-'+i+'"></td>';
+      ts.appendChild(tr);
+      $("cs-n-"+i).value=s.n;$("cs-v-"+i).value=s.valor;$("cs-r-"+i).value=s.resta;$("cs-p-"+i).value=s.pct;$("cs-d-"+i).value=s.dias;
+    });
+    paintServPreview();
+  }
+  function paintServPreview(){cfg.serv.forEach(function(s,i){var c=$("cs-x-"+i);if(c)c.textContent=pesos(servNoche(s))})}
+  function readForm(){
+    var d={ver:DEF.ver};for(var id in GEN)d[GEN[id]]=$(id).value===""?cfg[GEN[id]]:$(id).value;
+    d.rooms=cfg.rooms.map(function(_,i){return {n:$("cr-n-"+i).value.trim(),tarifa:$("cr-t-"+i).value,base:$("cr-b-"+i).value,max:$("cr-m-"+i).value,col:$("cr-c-"+i).value,zon:$("cr-z-"+i).value,man:$("cr-a-"+i).value,lav:$("cr-l-"+i).value,mo:$("cr-f-"+i).value}});
+    d.serv=cfg.serv.map(function(_,i){return {n:$("cs-n-"+i).value.trim(),valor:$("cs-v-"+i).value,resta:$("cs-r-"+i).value,pct:$("cs-p-"+i).value,dias:$("cs-d-"+i).value}});
+    return sane(d);
+  }
+  $("cfg-form").addEventListener("input",function(e){
+    if(/^c-new/.test(e.target.id))return;
+    cfg=readForm();dirty=true;setSave("Cambios sin guardar. Pulsa «Guardar cambios» para que todos los vean.");render();
+  });
+  function setSave(t,kind){var s=$("save-status");s.textContent=t;s.style.color=kind==="err"?"var(--bad)":kind==="ok"?"var(--good)":""}
+
+  // ================= SESIÓN Y DATOS (FIREBASE) =================
+  // El archivo firebase-backend.js conecta con Firebase y entrega "api" aquí.
+  var api=null,loggedUser=null,remoteCfg=null;
+
+  function setDataStatus(t){$("data-status").textContent=t||""}
+  function paintSession(){
+    var el=$("session");el.innerHTML="";
+    if(loggedUser){
+      var s=document.createElement("span");s.innerHTML='<span class="dot"></span> ';s.appendChild(document.createTextNode("Sesión: "+loggedUser));
+      var e=document.createElement("button");e.className="btn";e.type="button";e.textContent=$("admin-panel").hidden?"Editar datos":"Ocultar panel";
+      e.addEventListener("click",function(){toggleAdmin($("admin-panel").hidden)});
+      var o=document.createElement("button");o.className="btn ghost";o.type="button";o.textContent="Cerrar sesión";o.addEventListener("click",logout);
+      el.appendChild(s);el.appendChild(e);el.appendChild(o);
+    }else{
+      var b=document.createElement("button");b.className="btn";b.type="button";b.id="btn-login";b.textContent="Iniciar sesión";b.addEventListener("click",openLogin);el.appendChild(b);
+    }
+  }
+  function toggleAdmin(show){
+    $("admin-panel").hidden=!show; if(show){fillForm();$("admin-panel").scrollIntoView({behavior:"smooth",block:"start"})} paintSession();
+  }
+  $("admin-close").addEventListener("click",function(){toggleAdmin(false)});
+
+  function loginMsg(t,kind){var m=$("login-msg");m.hidden=!t;m.textContent=t||"";m.className="msg"+(kind?" "+kind:"")}
+  function openLogin(){
+    $("login-panel").hidden=false;loginMsg("");$("login-submit").disabled=false;$("in-user").focus();
+    if(!api){loginMsg(diagnostico(),"err");$("login-submit").disabled=true}
+  }
+  function diagnostico(){
+    var e=window.__hotelEstado||"";
+    if(location.protocol==="file:")return "Abriste el archivo desde tu computador. El inicio de sesión solo funciona en el enlace de Netlify (https://…netlify.app).";
+    if(e==="sin-config")return "El archivo firebase-config.js todavía tiene \"PEGA-AQUI\". Sube a Netlify la carpeta sitio del zip nuevo.";
+    if(e==="falta-archivo-x")return "A Netlify le falta un archivo: "+(window.__hotelFaltan||"firebase-backend.js o firebase-config.js")+". Arrastra la carpeta sitio completa (con sus 3 archivos), no solo index.html.";
+    if(e==="bloqueado")return "Los archivos están bien, pero el navegador no pudo descargar Firebase de Google (gstatic.com). Desactiva el bloqueador de anuncios o la VPN para este sitio, o prueba en otro navegador o en el celular.";
+    if(e==="error-firebase")return "Firebase no aceptó la conexión: "+(window.__hotelDetalle||"revisa los datos de firebase-config.js")+".";
+    if(e==="ok")return "";
+    if(e==="revisando")return "Revisando la conexión… vuelve a pulsar Iniciar sesión en un momento.";
+    return "No se pudo cargar Firebase. Recarga la página; si sigue igual, revisa tu conexión a internet o desactiva el bloqueador de anuncios para este sitio.";
+  }
+  $("login-cancel").addEventListener("click",function(){$("login-panel").hidden=true;$("login-form").reset();loginMsg("")});
+
+  var ERRORES={
+    "auth/invalid-credential":"Correo o contraseña incorrectos.",
+    "auth/wrong-password":"Correo o contraseña incorrectos.",
+    "auth/user-not-found":"Correo o contraseña incorrectos.",
+    "auth/invalid-email":"Escribe un correo válido, por ejemplo recepcion@hotel.com.",
+    "auth/too-many-requests":"Demasiados intentos. Espera unos minutos e intenta de nuevo.",
+    "auth/network-request-failed":"No hay conexión a internet.",
+    "auth/unauthorized-domain":"Este sitio no está autorizado en Firebase. Agrega su dirección en Authentication › Configuración › Dominios autorizados (paso 6 de la guía).",
+    "permission-denied":"Tu usuario no tiene permiso para guardar. Revisa las reglas de Firestore (paso 3 de la guía)."
+  };
+  function errorTexto(err,def){return (err&&ERRORES[err.code])||def}
+
+  $("login-form").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var u=$("in-user").value.trim(),p=$("in-pass").value;
+    if(!u||!p){loginMsg("Escribe correo y contraseña.","err");return}
+    $("login-submit").disabled=true;
+    try{
+      await api.signIn(u,p);  // onAuth se encarga de abrir el panel
+      $("login-panel").hidden=true;$("login-form").reset();loginMsg("");
+      toggleAdmin(true);
+    }catch(err){loginMsg(errorTexto(err,"No se pudo iniciar sesión. Intenta de nuevo."),"err")}
+    finally{$("login-submit").disabled=false}
+  });
+
+  async function logout(){
+    try{if(api)await api.signOut()}catch(e){}
+    loggedUser=null;$("admin-panel").hidden=true;
+    if(dirty){cfg=remoteCfg||clone(DEF);dirty=false;render()}
+    paintSession();
+  }
+
+  $("cfg-form").addEventListener("submit",async function(e){
+    e.preventDefault(); if(!api){setSave("No hay conexión con Firebase.","err");return}
+    $("btn-save").disabled=true;setSave("Guardando…");
+    try{var data=clone(cfg);data.actualizado=new Date().toISOString();data.actualizadoPor=loggedUser||"";
+      await api.saveConfig(data);dirty=false;setSave("Guardado. Todos ven los nuevos datos.","ok");}
+    catch(err){setSave(errorTexto(err,"No se pudo guardar. Intenta de nuevo."),"err")}
+    finally{$("btn-save").disabled=false}
+  });
+  $("btn-reset").addEventListener("click",function(){cfg=clone(DEF);fillForm();dirty=true;setSave("Se cargaron los valores originales. Guarda para aplicarlos a todos.");render()});
+
+  function connect(a){
+    api=a;
+    if(!$("login-panel").hidden){loginMsg("");$("login-submit").disabled=false}
+    var t=setTimeout(function(){setDataStatus("No se pudieron cargar los datos guardados; se muestran los valores originales.")},10000);
+    api.onConfig(function(data,info){
+      clearTimeout(t);
+      remoteCfg=data?sane(data):clone(DEF);
+      if(!dirty){cfg=remoteCfg;render();if(!$("admin-panel").hidden)fillForm()}
+      else setSave("Otra persona guardó cambios mientras editabas. Si guardas, los tuyos los reemplazan.");
+      var f=data&&data.actualizado;
+      setDataStatus(f?"Datos actualizados el "+new Date(f).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"})+".":"");
+    },function(){clearTimeout(t);setDataStatus("No se pudieron cargar los datos guardados; se muestran los valores originales.")});
+    api.onAuth(function(email){
+      loggedUser=email||null;
+      if(!loggedUser)$("admin-panel").hidden=true;
+      paintSession();
+    });
+  }
+  // firebase-backend.js puede cargar antes o después de este script
+  if(window.HotelBackend)connect(window.HotelBackend); else window.__conectarHotel=connect;
+
+  paintSession(); buildRooms(); render();
+})();
+</script>
+<!-- Conexión con Firebase: los datos del proyecto van en firebase-config.js -->
+<script>window.__hotelEstado="cargando";</script>
+<script>
+window.__hotelFallo=function(){window.__hotelEstado="bloqueado"};
+// Si en 8 s Firebase no respondió, casi siempre es un bloqueo del navegador o la red
+setTimeout(function(){if(window.__hotelEstado==="cargando")window.__hotelEstado="bloqueado"},8000);
+</script>
+<script type="module">
+// Conexión del sitio con Firebase (no necesitas editar este archivo).
+// - Firestore guarda los valores en el documento config/tarifas.
+// - Authentication revisa el correo y la contraseña.
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+// ===== DATOS DEL PROYECTO DE FIREBASE (hotel-chicamocha) =====
+const firebaseConfig = {
+  apiKey: "AIzaSyDRjHZ5QTxsUGLUZaHpfJVxWNclNExWoAo",
+  authDomain: "hotel-chicamocha.firebaseapp.com",
+  projectId: "hotel-chicamocha",
+  storageBucket: "hotel-chicamocha.firebasestorage.app",
+  messagingSenderId: "1035604542174",
+  appId: "1:1035604542174:web:36c056ba695e577f3e384f"
+};
+
+if (!firebaseConfig || String(firebaseConfig.apiKey).includes("PEGA-AQUI")) {
+  window.__hotelEstado = "sin-config";
+  console.warn("Falta pegar los datos de Firebase en firebase-config.js");
+} else try {
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+  const ref = doc(db, "config", "tarifas");
+
+  const api = {
+    onConfig(cb, onError) {
+      return onSnapshot(ref, snap => cb(snap.exists() ? snap.data() : null), err => { console.error(err); onError && onError(err); });
+    },
+    saveConfig(data) { return setDoc(ref, data); },
+    signIn(email, pass) { return signInWithEmailAndPassword(auth, email, pass); },
+    signOut() { return signOut(auth); },
+    onAuth(cb) { return onAuthStateChanged(auth, user => cb(user ? user.email : null)); }
+  };
+
+  window.__hotelEstado = "ok";
+  window.HotelBackend = api;
+  if (window.__conectarHotel) window.__conectarHotel(api);
+} catch (err) {
+  window.__hotelEstado = "error-firebase";
+  window.__hotelDetalle = err && err.message;
+  console.error(err);
+}
+</script>
+</body>
+</html>

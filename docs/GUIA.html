@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de apoyo · Proyecto Rentabilidad</title>
+<style>
+:root{--navy:#121a2b;--navy-2:#1c2740;--cyan:#5ad1ef;--cyan-ink:#1688ad;--gold:#c6aa7a;--gold-ink:#9a7b47;--panel:#f5f6f8;--line:#e2e5ea;--ink:#121a2b;--muted:#667085;--bad:#c2412d}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Lato","Segoe UI",system-ui,-apple-system,sans-serif}
+.band{background:var(--navy);color:#fff;padding:28px 16px 24px}
+.band div,main,nav{max-width:820px;margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;margin:0;text-transform:uppercase;letter-spacing:.01em}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin-top:4px}
+.band p{color:#cfd6e2;margin:10px 0 0;max-width:60ch}
+nav{padding:18px 16px 0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+nav a{color:var(--cyan-ink);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover{border-bottom-color:currentColor}
+main{padding:18px 16px 64px;display:grid;gap:30px}
+section{display:grid;gap:10px}
+h2{font-size:26px;border-bottom:1px solid var(--line);padding-bottom:6px;display:flex;gap:12px;align-items:baseline}
+h2 span{color:var(--cyan-ink);font-size:18px;letter-spacing:.12em}
+h3{font-size:19px;margin-top:6px}
+p{margin:0}
+ol,ul{margin:0;padding-left:22px}
+li{margin:5px 0}
+b{color:var(--navy)}
+code{background:var(--panel);border:1px solid var(--line);padding:1px 6px;font-size:14px;word-break:break-word}
+pre{background:var(--panel);border:1px solid var(--line);padding:12px 14px;overflow-x:auto;font-size:13px;margin:0}
+.ojo{border-left:3px solid var(--gold);background:var(--panel);padding:10px 14px;font-size:15px}
+.mal{border-left-color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px;border-bottom:2px solid var(--navy)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl{overflow-x:auto}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border-top:3px solid var(--cyan);padding:14px 16px;display:grid;gap:6px}
+.card:nth-child(2){border-top-color:var(--gold)}
+@media (max-width:600px){.cards{grid-template-columns:1fr}}
+footer{max-width:820px;margin:0 auto;padding:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="band"><div>
+  <span class="eyebrow">Hotel Chicamocha · Alojamiento 2026</span>
+  <h1>Guía de apoyo · Proyecto Rentabilidad</h1>
+  <p>Cómo publicar el sitio en Netlify, cómo funciona Firebase, cómo editar tarifas y costos y qué hacer si algo falla. Todo se hace desde el navegador, sin instalar programas.</p>
+</div></header>
+
+<nav aria-label="Contenido">
+  <a href="#carpeta">1. La carpeta</a><a href="#como">2. Cómo funciona</a><a href="#firebase">3. Firebase</a><a href="#netlify">4. Netlify</a><a href="#usar">5. Usar el sitio</a><a href="#actualizar">6. Actualizar</a><a href="#problemas">7. Problemas</a><a href="#preguntas">8. Preguntas</a>
+</nav>
+
+<main>
+
+<section id="carpeta">
+  <h2><span>01</span> Qué hay en la carpeta</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Archivo</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td><code>sitio/index.html</code></td><td>El sitio completo: simulador, panel para editar y conexión a Firebase. Es el único archivo que se sube a Netlify.</td></tr>
+      <tr><td><code>reglas-firestore.txt</code></td><td>Las reglas de seguridad de la base de datos (paso 3.2). Solo se usan una vez.</td></tr>
+      <tr><td><code>GUIA.html</code></td><td>Esta guía.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="ojo">Los datos de conexión al proyecto de Firebase <b>hotel-chicamocha</b> ya vienen dentro de <code>index.html</code>. No hay que editar ningún archivo.</p>
+</section>
+
+<section id="como">
+  <h2><span>02</span> Cómo funciona</h2>
+  <div class="cards">
+    <div class="card"><h3>Netlify</h3><p>Pone la página en internet con un enlace propio, por ejemplo <code>rentabilidad-chicamocha.netlify.app</code>. Guarda solo el archivo <code>index.html</code>.</p></div>
+    <div class="card"><h3>Firebase</h3><p>Guarda las tarifas y costos que se editan desde el panel, y revisa el correo y la contraseña de quien inicia sesión.</p></div>
+  </div>
+  <ul>
+    <li>Cualquier persona con el enlace puede <b>usar el simulador</b>.</li>
+    <li>Solo quien tiene usuario en Firebase puede <b>iniciar sesión y cambiar valores</b>.</li>
+    <li>Cuando alguien pulsa <b>Guardar cambios</b>, el valor queda en Firebase y todos lo ven al instante, en cualquier celular o computador.</li>
+    <li>Si Firebase no tiene nada guardado, el sitio usa los valores que vienen en <code>index.html</code>.</li>
+  </ul>
+</section>
+
+<section id="firebase">
+  <h2><span>03</span> Firebase</h2>
+  <p>El proyecto <b>hotel-chicamocha</b> ya existe. Revisa que estos puntos estén hechos; si ya lo están, pasa a la sección 4.</p>
+
+  <h3>3.1 Entrar a la consola</h3>
+  <ol>
+    <li>Entra a <b>console.firebase.google.com</b> con la cuenta de Gmail con la que creaste el proyecto.</li>
+    <li>Abre el proyecto <b>hotel-chicamocha</b>.</li>
+  </ol>
+
+  <h3>3.2 Base de datos y reglas</h3>
+  <ol>
+    <li>En el menú de la izquierda: <b>Compilación › Firestore Database</b>. Si pide crearla, pulsa <b>Crear base de datos</b>, elige una ubicación cercana y el <b>modo de producción</b>.</li>
+    <li>Abre la pestaña <b>Reglas</b>.</li>
+    <li>Borra todo lo que aparece y pega el contenido de <code>reglas-firestore.txt</code>:</li>
+  </ol>
+<pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /config/tarifas {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}</pre>
+  <ol start="4"><li>Pulsa <b>Publicar</b>.</li></ol>
+  <p class="ojo">Los valores guardados quedan en <b>Firestore Database › Datos › config › tarifas</b>. Ahí puedes ver cuándo y quién guardó por última vez (campos <code>actualizado</code> y <code>actualizadoPor</code>). No los edites a mano: usa el panel del sitio.</p>
+
+  <h3>3.3 Usuarios que pueden editar</h3>
+  <ol>
+    <li>Menú de la izquierda: <b>Compilación › Authentication</b>. Si aparece <b>Comenzar</b>, púlsalo.</li>
+    <li>Pestaña <b>Método de acceso</b>: activa <b>Correo electrónico/contraseña</b> (solo la primera opción) y guarda.</li>
+    <li>Pestaña <b>Usuarios › Agregar usuario</b>: escribe un correo y una contraseña de mínimo 6 caracteres. El correo no tiene que existir; funciona como nombre de usuario (por ejemplo <code>recepcion@hotelchicamocha.com</code>).</li>
+    <li>Repite por cada persona que deba editar.</li>
+    <li>Pestaña <b>Configuración › Acciones del usuario</b>: desmarca <b>Habilitar creación (registro)</b> y guarda. Así nadie puede crearse una cuenta por su cuenta.</li>
+  </ol>
+  <div class="tbl"><table>
+    <thead><tr><th>Quiero…</th><th>Dónde</th></tr></thead>
+    <tbody>
+      <tr><td>Quitarle el acceso a alguien</td><td>Authentication › Usuarios › tres puntos junto al correo › <b>Inhabilitar cuenta</b> o <b>Borrar cuenta</b>.</td></tr>
+      <tr><td>Cambiar una contraseña</td><td>Authentication › Usuarios › tres puntos › <b>Restablecer contraseña</b>. Como el correo puede no existir, es más fácil borrar el usuario y crearlo otra vez.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>3.4 Autorizar el enlace de Netlify</h3>
+  <ol>
+    <li><b>Authentication › Configuración › Dominios autorizados › Agregar dominio</b>.</li>
+    <li>Escribe la dirección de Netlify <b>sin</b> <code>https://</code>, por ejemplo <code>rentabilidad-chicamocha.netlify.app</code>, y guarda.</li>
+  </ol>
+  <p class="ojo mal">Si te saltas este paso, al iniciar sesión sale «Este sitio no está autorizado en Firebase». Si cambias el nombre del sitio en Netlify, agrega también el nombre nuevo.</p>
+</section>
+
+<section id="netlify">
+  <h2><span>04</span> Netlify</h2>
+  <h3>4.1 Publicar por primera vez</h3>
+  <ol>
+    <li>Descomprime el zip. Queda la carpeta <code>Proyecto_Rentabilidad</code> con la carpeta <code>sitio</code> adentro.</li>
+    <li>Entra a <b>app.netlify.com</b> e inicia sesión (puedes entrar con tu Gmail). Sin cuenta, el sitio se borra a la hora.</li>
+    <li>Ve a <b>Sites › Add new site › Deploy manually</b> (o entra a <b>app.netlify.com/drop</b>).</li>
+    <li>Arrastra la <b>carpeta <code>sitio</code></b> completa al recuadro. No arrastres el zip ni la carpeta <code>Proyecto_Rentabilidad</code>.</li>
+    <li>En unos segundos aparece el enlace, por ejemplo <code>https://nombre-raro-123.netlify.app</code>.</li>
+    <li>Opcional: <b>Site configuration › Change site name</b> para dejarlo como <code>rentabilidad-chicamocha</code>.</li>
+    <li>Haz el paso 3.4 con ese enlace.</li>
+  </ol>
+
+  <h3>4.2 Si ya tienes el sitio publicado</h3>
+  <ol>
+    <li>Entra a <b>app.netlify.com</b> y abre tu sitio.</li>
+    <li>Ve a la pestaña <b>Deploys</b>.</li>
+    <li>Arrastra la <b>carpeta <code>sitio</code></b> al recuadro que dice «Need to update your site? Drag and drop your site output folder here».</li>
+    <li>Cuando diga <b>Published</b>, abre el enlace y recarga con <b>Cmd + Shift + R</b> (Mac) o <b>Ctrl + Shift + R</b> (Windows).</li>
+  </ol>
+  <p class="ojo">El enlace no cambia al actualizar: todos siguen usando la misma dirección.</p>
+</section>
+
+<section id="usar">
+  <h2><span>05</span> Usar el sitio</h2>
+  <h3>Simulador (para todos)</h3>
+  <ol>
+    <li><b>01 · Habitación:</b> elige la habitación. Están en dos grupos: <b>Habitaciones</b> (Estándar Sencilla, Doble/Twin, Triple y Junior Suite) y <b>Suites Temáticas</b>. El precio que se ve incluye IVA.</li>
+    <li><b>02 · Personas:</b> con − y + eliges cuántas personas. «Se cobra $95.000» suma la persona adicional; «Tarifa fija» deja el mismo precio sin importar las personas.</li>
+    <li><b>03 · Rentabilidad de la noche:</b> la utilidad en grande, el margen y el desglose: tarifa sin IVA, IVA, lo que paga el huésped, costo del desayuno, costo de la habitación y costo total.</li>
+    <li><b>04 · Límites de personas</b> y <b>05 · Gráfica:</b> cuántas personas hacen falta para que sea rentable y hasta cuántas sigue siéndolo.</li>
+    <li><b>Cómo se calcula:</b> ábrelo para ver cada costo de los servicios y de la habitación elegida.</li>
+  </ol>
+
+  <h3>Panel para editar (con usuario)</h3>
+  <ol>
+    <li>Pulsa <b>Iniciar sesión</b> (arriba a la derecha) y entra con tu correo y contraseña.</li>
+    <li>Pulsa <b>Editar datos</b>. Se abre el panel con tres grupos:
+      <ul>
+        <li><b>Habitaciones:</b> nombre, tarifa <b>sin IVA</b>, pax incluidas, máximo permitido, colchón/sábanas/toallas, zonas húmedas, mantenimiento, lavandería y mano de obra.</li>
+        <li><b>Personas e impuestos:</b> precio y costo del desayuno, lo que recibe el hotel por desayuno, alojamiento de la persona adicional, descuento por persona de menos e IVA.</li>
+        <li><b>Servicios públicos e internet:</b> valor del recibo, resta, porcentaje y días de energía, agua, gas, televisión e internet, y las habitaciones ocupadas por noche (40).</li>
+      </ul>
+    </li>
+    <li>Los cambios se ven en el simulador al instante, pero <b>solo tú los ves</b> hasta que pulses <b>Guardar cambios</b>.</li>
+    <li>Al guardar debe salir «Guardado. Todos ven los nuevos datos.».</li>
+    <li><b>Restablecer originales</b> carga los valores que vienen en el archivo. Hay que pulsar Guardar para aplicarlos a todos.</li>
+    <li>Al terminar, pulsa <b>Cerrar sesión</b>, sobre todo en computadores compartidos.</li>
+  </ol>
+  <div class="ojo"><b>Ojo con la tarifa:</b> en el panel se escribe <b>sin IVA</b>. Para pasar de un precio con IVA a sin IVA, divide entre 1,19. Ejemplo: $561.680 ÷ 1,19 = $472.000.</div>
+  <div class="tbl"><table>
+    <thead><tr><th>Habitación</th><th>Precio con IVA</th><th>Tarifa en el panel (sin IVA)</th></tr></thead>
+    <tbody>
+      <tr><td>Habitación Estándar Sencilla</td><td>$261.800</td><td>220000</td></tr>
+      <tr><td>Habitación Estándar Doble/Twin</td><td>$301.070</td><td>253000</td></tr>
+      <tr><td>Habitación Estándar Triple</td><td>$384.370</td><td>323000</td></tr>
+      <tr><td>Habitación Junior Suite</td><td>$505.750</td><td>425000</td></tr>
+      <tr><td>Suites Temáticas (cada una)</td><td>$561.680</td><td>472000</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="actualizar">
+  <h2><span>06</span> Cuando Claude te envíe un index.html nuevo</h2>
+  <ol>
+    <li>Reemplaza el <code>index.html</code> que está dentro de la carpeta <code>sitio</code> por el nuevo (debe llamarse exactamente <code>index.html</code>).</li>
+    <li>Sube la carpeta <code>sitio</code> como en el paso 4.2.</li>
+  </ol>
+  <p class="ojo">Cuando una versión nueva cambia la forma de los datos (por ejemplo, nombres de habitaciones o costos nuevos), el sitio deja de usar lo que estaba guardado en Firebase y muestra los valores del archivo nuevo. Si habías hecho cambios en el panel, revisa que sigan como los quieres y vuelve a guardarlos.</p>
+</section>
+
+<section id="problemas">
+  <h2><span>07</span> Si algo no funciona</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Mensaje o síntoma</th><th>Qué hacer</th></tr></thead>
+    <tbody>
+      <tr><td>«Abriste el archivo desde tu computador…»</td><td>Normal: el inicio de sesión solo funciona en el enlace de Netlify. El simulador sí funciona al abrir el archivo.</td></tr>
+      <tr><td>«Correo o contraseña incorrectos»</td><td>Revisa el usuario en Authentication › Usuarios (paso 3.3).</td></tr>
+      <tr><td>«Este sitio no está autorizado en Firebase»</td><td>Haz el paso 3.4 con el enlace exacto de Netlify.</td></tr>
+      <tr><td>«Tu usuario no tiene permiso para guardar»</td><td>Las reglas no están publicadas o no dicen <code>config/tarifas</code>. Repite el paso 3.2.</td></tr>
+      <tr><td>«No se pudo cargar Firebase» o «el navegador no pudo descargar Firebase»</td><td>Desactiva el bloqueador de anuncios o la VPN para el sitio, o prueba en otro navegador o en el celular.</td></tr>
+      <tr><td>Subí el archivo nuevo y se ve igual</td><td>Recarga con Cmd + Shift + R (Mac) o Ctrl + Shift + R (Windows). Revisa en Netlify › Deploys que el último diga Published.</td></tr>
+      <tr><td>Netlify dice «Page not found»</td><td>Arrastraste la carpeta equivocada o el archivo no se llama <code>index.html</code>. Arrastra la carpeta <code>sitio</code>.</td></tr>
+      <tr><td>Guardé y otra persona no ve el cambio</td><td>Que recargue la página. Si sigue igual, revisa que al guardar haya salido «Guardado».</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="preguntas">
+  <h2><span>08</span> Preguntas frecuentes</h2>
+  <h3>¿Cuánto cuesta?</h3>
+  <p>Nada para el uso de un hotel. Firebase (plan gratuito Spark) y Netlify (plan gratuito) tienen límites muy por encima de lo que necesita este sitio. No hay que poner tarjeta de crédito.</p>
+  <h3>¿Cuántas personas pueden usarlo al tiempo?</h3>
+  <p>Muchas. El plan gratuito de Firebase permite unas 50.000 lecturas al día; cada visita usa una o dos.</p>
+  <h3>¿Los datos de Firebase en el archivo son secretos?</h3>
+  <p>No. Solo indican a qué proyecto conectarse. La seguridad la dan las reglas (3.2) y los usuarios (3.3).</p>
+  <h3>¿Qué pasa si se cierra la cuenta de Gmail?</h3>
+  <p>El proyecto de Firebase y el sitio de Netlify dependen de esa cuenta. Usa una cuenta del hotel, no una personal, y en Firebase › Configuración del proyecto › Usuarios y permisos agrega a una segunda persona como propietaria.</p>
+</section>
+
+</main>
+<footer>Proyecto Rentabilidad · Hotel Chicamocha · Guía actualizada en diciembre de 2026.</footer>
+</body>
+</html>
