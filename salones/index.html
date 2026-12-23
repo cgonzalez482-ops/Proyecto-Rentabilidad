@@ -1006,6 +1006,8 @@ try {
     dl+=row("El cliente paga",pesos(r.cliente),"tot");
     dl+=row("IVA del salón ("+nfmt(cfg.iva)+" %)","−"+pesos(r.iva));
     if(r.ayb)dl+=row("Impuesto al consumo AyB ("+nfmt(cfg.impoc)+" %)","−"+pesos(r.impo));
+    if(r.ayb){dl+=row("Ingreso del salón sin IVA",pesos(r.ingresoSal));
+      dl+=row("Alimentos y bebidas para el hotel <small>("+nfmt(cfg.aybHotel)+" % de "+pesos(r.ingAybT)+" sin impuesto)</small>",pesos(r.ingAyb));}
     dl+=row("Ingreso para el hotel",pesos(r.ingreso),"tot");
     dl+=row("Material directo del salón",pesos(r.b.md));
     dl+=row("Mano de obra directa",pesos(r.b.mod));
