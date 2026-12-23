@@ -400,7 +400,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <div class="field"><label for="g-imp">Impuesto al consumo AyB (%)</label><input type="number" id="g-imp" min="0" step="any"></div>
           <div class="field"><label for="g-ayc">Lo que recibe el hotel de AyB (%)</label><input type="number" id="g-ayc" min="0" max="100" step="any"></div>
         </div>
-        <p>El descuento se aplica solo al precio del salón. Por el convenio con Cavamar, el hotel recibe este porcentaje del valor de alimentos y bebidas sin impuesto al consumo; el resto es de Cavamar, que asume su preparación.</p>
+        <p>El descuento se aplica solo al precio del salón. Por el convenio con Cavamar, el hotel recibe este porcentaje del valor de alimentos y bebidas con el impuesto al consumo incluido; el resto es de Cavamar, que asume su preparación.</p>
         <details class="box"><summary>Precios del menú <span class="sub">133 productos</span></summary>
           <div class="tbl admin" style="padding:0 18px 18px"><table style="min-width:520px"><thead><tr><th>Categoría</th><th>Producto</th><th>Precio ($)</th></tr></thead><tbody id="a-ayb"></tbody></table></div>
         </details>
@@ -775,7 +775,7 @@ try {
     var pEq=0,cEq=0;(eqSel||[]).forEach(function(i){var e=cfg.equipos[i];if(e){pEq+=e.precio;cEq+=e.costo}});
     var clienteSal=precio+pHx+pPers+pEq+pMes, iva=clienteSal*cfg.iva/100, ingresoSal=clienteSal-iva;
     var costoSal=b.total+cHx+cPers+cEq+cMes, uSal=ingresoSal-costoSal;
-    var ingAybT=ayb/(1+cfg.impoc/100), impo=ayb-ingAybT, cav=ingAybT*(100-cfg.aybHotel)/100, ingAyb=ingAybT-cav, cAyb=0;
+    var ingAybT=ayb/(1+cfg.impoc/100), impo=ayb-ingAybT, ingAyb=ayb*cfg.aybHotel/100, cav=ayb-ingAyb, cAyb=0;
     var aL=[],aSub=0;if(alq){cfg.alq.forEach(function(e,i){var q=alq.q[i]||0;if(q>0){aL.push({n:e.n,q:q,p:e.p,v:q*e.p});aSub+=q*e.p}});}
     var aIva=aSub*cfg.alqIva/100, cAlq=aSub+aIva;
     var cliente=clienteSal+ayb, ingreso=ingresoSal+ingAyb, costo=costoSal+cAyb+cAlq, u=ingreso-costo;
@@ -1048,7 +1048,7 @@ try {
       +row("Total energía por hora ("+nfmt(kw.reduce(function(a,k){return a+k[1]*k[2]},0))+" kWh)",pesos(kw.reduce(function(a,k){return a+k[1]*k[2]*k[3]},0)),"tot")
       :row("Sin detalle de kWh en el Excel para este salón","—");
     $("d-pre").innerHTML=row("Precio media jornada",pesos(m.pM))+row("Precio jornada completa",pesos(m.pC))+(r.desc?row((r.tr.man?"Descuento elegido (":"Descuento por AyB (")+nfmt(r.tr.pct)+" %)","−"+pesos(r.desc)):"")+row("Valor hora (completa ÷ "+nfmt(cfg.hC)+" h)",pesos(m.pC/cfg.hC))+row("Hora extra ("+nfmt(cfg.hxPct)+" % del valor hora)",pesos(m.pC/cfg.hC*cfg.hxPct/100));
-    $("d-nota").textContent="Costo = material directo + mano de obra (minutos × costo por minuto) + costos indirectos (horas × CIF por hora del salón). Ingreso = lo que paga el cliente − IVA ("+nfmt(cfg.iva)+" %). Margen = utilidad ÷ ingreso. Precio sugerido = costo ÷ (1 − "+nfmt(cfg.margen)+" %), y luego se le suma el IVA. Las horas extra cuestan el CIF por hora del salón y se cobran al "+nfmt(cfg.hxPct)+" % del valor hora de la jornada completa. Meseros: 1 por cada "+nfmt(cfg.mesPax)+" personas; se suman a lo que paga el cliente y no se les asigna costo. Descuento del salón según el consumo de alimentos y bebidas: sin consumo 0 %; menor al valor del salón "+nfmt(cfg.d1)+" %; igual o mayor "+nfmt(cfg.d2)+" %; "+nfmt(cfg.x2)+" veces o más "+nfmt(cfg.d3)+" %. AyB: el ingreso es el consumo sin el impuesto al consumo ("+nfmt(cfg.impoc)+" %) y por el convenio con Cavamar el hotel recibe el "+nfmt(cfg.aybHotel)+" % de ese valor, sin costo de preparación para el hotel.";
+    $("d-nota").textContent="Costo = material directo + mano de obra (minutos × costo por minuto) + costos indirectos (horas × CIF por hora del salón). Ingreso = lo que paga el cliente − IVA ("+nfmt(cfg.iva)+" %). Margen = utilidad ÷ ingreso. Precio sugerido = costo ÷ (1 − "+nfmt(cfg.margen)+" %), y luego se le suma el IVA. Las horas extra cuestan el CIF por hora del salón y se cobran al "+nfmt(cfg.hxPct)+" % del valor hora de la jornada completa. Meseros: 1 por cada "+nfmt(cfg.mesPax)+" personas; se suman a lo que paga el cliente y no se les asigna costo. Descuento del salón según el consumo de alimentos y bebidas: sin consumo 0 %; menor al valor del salón "+nfmt(cfg.d1)+" %; igual o mayor "+nfmt(cfg.d2)+" %; "+nfmt(cfg.x2)+" veces o más "+nfmt(cfg.d3)+" %. AyB: por el convenio con Cavamar el hotel recibe el "+nfmt(cfg.aybHotel)+" % del consumo con el impuesto al consumo ("+nfmt(cfg.impoc)+" %) incluido, sin costo de preparación para el hotel.";
     var sel=st.eq.length;$("eq-sum").textContent=sel?"· "+sel+" seleccionado"+(sel>1?"s":"")+" ("+pesos(r.pEq)+")":"· ninguno seleccionado";
     save();
     if(!$("admin-panel").hidden)paintAdminCosts();
