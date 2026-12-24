@@ -494,7 +494,7 @@ details.box .cols{padding-top:4px}
   function servNoche(s){return (s.valor-s.resta)*(s.pct/100)/cfg.divisor/s.dias}
   function totalServ(){return cfg.serv.reduce(function(a,s){return a+servNoche(s)},0)}
   function mo(h){return h.mo}
-  function desCosto(){return cfg.desayuno}
+  function desCosto(){return cfg.desayuno*(1+cfg.incDes/100)}
   function habFijo(h){return mo(h)+h.lav+h.zon+h.man}
   function calc(h,pax,con){
     var precio,fijo,cpp,S=totalServ();
@@ -594,8 +594,8 @@ details.box .cols{padding-top:4px}
     $("r-vh").textContent=pesos(st.pax*cfg.cargoDes)+" ("+st.pax+" × "+pesos(cfg.cargoDes)+")";
     $("r-vh-t").textContent="(desayuno incluido con la habitación: base "+pesos(vb)+" + INC "+pesos(cfg.cargoDes-vb)+")";
     var des=st.pax*desCosto();
-    $("r-des").textContent=pesos(des)+" ("+st.pax+" × "+pesos(desCosto()*(1+cfg.incDes/100))+")";
-    $("r-des-t").textContent="(precio "+pesos(cfg.desayuno)+" + INC ("+String(cfg.incDes).replace(".",",")+" %) "+pesos(cfg.desayuno*cfg.incDes/100)+" = "+pesos(desCosto()*(1+cfg.incDes/100))+")";
+    $("r-des").textContent=pesos(des)+" ("+st.pax+" × "+pesos(desCosto())+")";
+    $("r-des-t").textContent="(precio "+pesos(cfg.desayuno)+" + INC ("+String(cfg.incDes).replace(".",",")+" %) "+pesos(cfg.desayuno*cfg.incDes/100)+" = "+pesos(desCosto())+")";
     $("r-hab").textContent=pesos(r.costo-des);
     $("r-costo").textContent=pesos(r.costo);
 
@@ -609,7 +609,7 @@ details.box .cols{padding-top:4px}
     $("d-hab").innerHTML=row("Tarifa",(h.tarifa>0?pesos(h.tarifa):"Sin precio")+" ("+h.base+" pax)")
       +row("Mano de obra",pesos(mo(h)))
       +row("Lavandería",pesos(h.lav))+row("Zonas húmedas",pesos(h.zon))+row("Mantenimiento",pesos(h.man))
-      +row("Provisión uso colchón / sábanas / toallas",pesos(h.col))+row("Venta al huésped: desayuno por persona",pesos(cfg.cargoDes)+" (base "+pesos(cfg.cargoDes/(1+cfg.incDes/100))+" + INC "+pesos(cfg.cargoDes-cfg.cargoDes/(1+cfg.incDes/100))+")")+row("Costo del desayuno por persona",pesos(desCosto()))+row("INC del desayuno ("+String(cfg.incDes).replace(".",",")+" %)",pesos(cfg.desayuno*cfg.incDes/100))+row("Costo por persona",pesos(r.cpp));
+      +row("Provisión uso colchón / sábanas / toallas",pesos(h.col))+row("Venta al huésped: desayuno por persona",pesos(cfg.cargoDes)+" (base "+pesos(cfg.cargoDes/(1+cfg.incDes/100))+" + INC "+pesos(cfg.cargoDes-cfg.cargoDes/(1+cfg.incDes/100))+")")+row("Costo del desayuno por persona",pesos(cfg.desayuno))+row("INC del desayuno ("+String(cfg.incDes).replace(".",",")+" %)",pesos(cfg.desayuno*cfg.incDes/100))+row("Costo del desayuno con INC",pesos(desCosto()))+row("Costo por persona",pesos(r.cpp));
     $("d-nota").textContent="Utilidad = tarifa sin impuesto − (costo fijo + personas × costo por persona). Con cobro adicional, cada persona por encima de las incluidas paga "+pesos(cfg.cargo)+" ("+pesos(cfg.cargoDes)+" de desayuno y "+pesos(cfg.cargoAloj)+" de alojamiento)"+" y cada persona de menos descuenta "+pesos(cfg.desc)+". Con tarifa fija, el huésped paga siempre la tarifa y cada persona gasta su parte de servicios, provisión de colchón y desayuno."+(cfg.impuesto>0?" El impuesto ("+String(cfg.impuesto).replace(".",",")+" %) se suma a lo que paga el huésped y no es ingreso del hotel.":"");
     if(sinP)$("chart").innerHTML='<p class="hint" style="margin:0">La gráfica aparece cuando la habitación tenga tarifa.</p>';else chart(h);
     save();
