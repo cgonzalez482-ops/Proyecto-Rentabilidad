@@ -170,8 +170,6 @@ dl .tot{border-bottom-color:var(--ink)}
 .chart text{font-family:var(--body);fill:var(--muted);font-size:11px}
 
 .tbl{overflow-x:auto}
-.chk{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:600;cursor:pointer}
-.chk input{width:18px;height:18px;margin:0}
 .tbl table{border-collapse:collapse;width:100%;font-size:14px}
 .tbl th{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px;border-bottom:2px solid var(--navy);white-space:nowrap}
 .tbl td{padding:8px;border-bottom:1px solid var(--line)}
@@ -258,6 +256,7 @@ footer.in{font-size:12px;color:var(--muted);border-top:1px solid var(--line);pad
 details.box .cols{padding-top:4px}
 .login{width:100%;justify-self:start}
 .tbl:not(.admin) table{min-width:760px}
+#serv-tbl table{min-width:0;max-width:640px}
 @media (max-width:860px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.limits{grid-template-columns:1fr}}
 @media (max-width:520px){.rooms{grid-template-columns:1fr}}
 </style>
@@ -327,15 +326,12 @@ details.box .cols{padding-top:4px}
       </div>
       <div class="group">
         <h3>Servicios públicos e internet</h3>
-        <label class="chk"><input type="checkbox" id="c-sdir"> Escribir el costo por noche directamente</label>
-        <p id="serv-help">Costo por habitación-noche = (valor del recibo − resta) × % ÷ habitaciones ocupadas por noche ÷ días.</p>
-        <div class="tbl"><table>
-          <thead id="cfg-serv-h"></thead>
+        <p>Escribe cuánto cuesta cada servicio por habitación y por noche. El total se suma al costo de cada habitación.</p>
+        <div class="tbl" id="serv-tbl"><table>
+          <thead><tr><th>Servicio</th><th>Costo por noche ($)</th></tr></thead>
           <tbody id="cfg-serv"></tbody>
         </table></div>
-        <div class="grid4" id="serv-div">
-          <div class="field"><label for="c-div">Habitaciones ocupadas por noche</label><input type="number" id="c-div" min="1" step="any"></div>
-        </div>
+        <p class="r" style="margin:8px 0 0">Total por noche: <b id="cs-tot"></b></p>
       </div>
       <div class="savebar">
         <span class="status" id="save-status">Los cambios se ven en el simulador al instante. Guarda para que todos los vean.</span>
@@ -452,15 +448,15 @@ details.box .cols{padding-top:4px}
       {n:"Suite Nupcial", g:"Suites Temáticas", tarifa:472000, base:2, max:2, col:15000, zon:5000, man:7000, lav:21335, mo:29333.33}
     ],
     cargo:95000, cargoDes:40000, cargoAloj:55000, desc:55000, desayuno:20000, incDes:8, recibeDes:20000, impuesto:19,
-    // Costo por habitación-noche = (valor − resta) × % ÷ habitaciones ocupadas ÷ días
+    // Costo de cada servicio por habitación y por noche
     serv: [
-      {n:"Energía",    valor:31000000, resta:0, pct:60, dias:30},
-      {n:"Agua",       valor:11500000, resta:0, pct:60, dias:30},
-      {n:"Gas",        valor:10500000, resta:0, pct:30, dias:30},
-      {n:"Televisión", valor:2525000,  resta:0, pct:90, dias:30},
-      {n:"Internet",   valor:777000,   resta:0, pct:80, dias:360}
+      {n:"Energía",    noche:15500},
+      {n:"Agua",       noche:5750},
+      {n:"Gas",        noche:2625},
+      {n:"Televisión", noche:1893.75},
+      {n:"Internet",   noche:43.17}
     ],
-    divisor:40, servDir:false, ver:12
+    ver:12
   };
   var MAX_PAX = 12;
   function clone(o){return JSON.parse(JSON.stringify(o))}
@@ -477,9 +473,9 @@ details.box .cols{padding-top:4px}
   // Normaliza datos guardados contra los originales (datos compartidos = no confiables)
   function sane(d){
     var c=clone(DEF); if(!d||typeof d!=="object"||d.ver!==12)return c;
-    ["cargoDes","cargoAloj","desc","desayuno","incDes","recibeDes","impuesto","divisor"].forEach(function(k){c[k]=Math.max(0,num(d[k],c[k]))});
+    ["cargoDes","cargoAloj","desc","desayuno","incDes","recibeDes","impuesto"].forEach(function(k){c[k]=Math.max(0,num(d[k],c[k]))});
     c.cargo=c.cargoDes+c.cargoAloj;
-    c.divisor=Math.max(1,c.divisor); c.impuesto=Math.min(100,c.impuesto);
+    c.impuesto=Math.min(100,c.impuesto);
     if(Array.isArray(d.rooms)&&d.rooms.length){
       c.rooms=d.rooms.slice(0,20).map(function(r,i){var o=DEF.rooms[i]||DEF.rooms[DEF.rooms.length-1];r=r||{};return {
         n:String(r.n||o.n).slice(0,60), g:o.g||"", tarifa:Math.max(0,num(r.tarifa,o.tarifa)), base:Math.max(1,Math.round(num(r.base,o.base))),
@@ -487,17 +483,17 @@ details.box .cols{padding-top:4px}
         man:Math.max(0,num(r.man,o.man)), lav:Math.max(0,num(r.lav,o.lav)), mo:Math.max(0,num(r.mo,o.mo))}});
     }
     if(Array.isArray(d.serv)&&d.serv.length){
-      c.serv=d.serv.slice(0,10).map(function(s,i){var o=DEF.serv[i]||{n:"Servicio",valor:0,resta:0,pct:100,dias:30};s=s||{};return {
-        n:String(s.n||o.n).slice(0,40), valor:Math.max(0,num(s.valor,o.valor)), resta:Math.max(0,num(s.resta,o.resta)), pct:Math.max(0,num(s.pct,o.pct)), dias:Math.max(1,num(s.dias,o.dias))}});
+      var div=Math.max(1,num(d.divisor,40));
+      c.serv=d.serv.slice(0,10).map(function(s,i){var o=DEF.serv[i]||{n:"Servicio",noche:0};s=s||{};
+        // Datos guardados con la fórmula antigua: se convierten a su costo por noche
+        var viejo=s.noche==null&&s.valor!=null?(num(s.valor,0)-num(s.resta,0))*num(s.pct,100)/100/div/Math.max(1,num(s.dias,30)):o.noche;
+        return {n:String(s.n||o.n).slice(0,40), noche:Math.max(0,num(s.noche,viejo))}});
     }
-    c.servDir=d.servDir===true;
-    c.serv.forEach(function(s,i){var x=(Array.isArray(d.serv)&&d.serv[i])||{};s.noche=Math.max(0,num(x.noche,servForm(s,c.divisor)))});
     return c;
   }
 
   // ================= CÁLCULO =================
-  function servForm(s,div){return Math.max(0,(s.valor-s.resta)*(s.pct/100)/(div||cfg.divisor)/s.dias)}
-  function servNoche(s){return cfg.servDir?s.noche:servForm(s)}
+  function servNoche(s){return s.noche}
   function totalServ(){return cfg.serv.reduce(function(a,s){return a+servNoche(s)},0)}
   function mo(h){return h.mo}
   function desCosto(){return cfg.desayuno}
@@ -623,7 +619,7 @@ details.box .cols{padding-top:4px}
   }
 
   // ================= PANEL DE ADMINISTRACIÓN =================
-  var GEN={"c-cdes":"cargoDes","c-caloj":"cargoAloj","c-desc":"desc","c-desayuno":"desayuno","c-incdes":"incDes","c-imp":"impuesto","c-div":"divisor"};
+  var GEN={"c-cdes":"cargoDes","c-caloj":"cargoAloj","c-desc":"desc","c-desayuno":"desayuno","c-incdes":"incDes","c-imp":"impuesto"};
   var dirty=false;
   function fillForm(){
     for(var id in GEN)$(id).value=cfg[GEN[id]];
@@ -643,39 +639,24 @@ details.box .cols{padding-top:4px}
       $("cr-n-"+i).value=h.n;$("cr-t-"+i).value=h.tarifa;$("cr-b-"+i).value=h.base;$("cr-m-"+i).value=h.max;$("cr-c-"+i).value=h.col;$("cr-z-"+i).value=h.zon;$("cr-a-"+i).value=h.man;$("cr-l-"+i).value=h.lav;$("cr-f-"+i).value=h.mo;
     });
     var ts=$("cfg-serv");ts.innerHTML="";
-    $("c-sdir").checked=cfg.servDir;$("serv-div").hidden=cfg.servDir;
-    $("serv-help").textContent=cfg.servDir?"Escribe cuánto cuesta cada servicio por habitación y por noche. El total se suma al costo de cada habitación.":"Costo por habitación-noche = (valor del recibo − resta) × % ÷ habitaciones ocupadas por noche ÷ días.";
-    $("cfg-serv-h").innerHTML=cfg.servDir?"<tr><th>Servicio</th><th>Costo por noche ($)</th></tr>":"<tr><th>Servicio</th><th>Valor recibo ($)</th><th>Resta ($)</th><th>%</th><th>Días</th><th>Por noche</th></tr>";
-    if(cfg.servDir){cfg.serv.forEach(function(s,i){
-      var tr=document.createElement("tr");
-      tr.innerHTML='<td><input type="text" id="cs-n-'+i+'" aria-label="Servicio"></td><td><input type="number" min="0" step="any" id="cs-q-'+i+'" aria-label="Costo por noche"></td>';
-      ts.appendChild(tr);$("cs-n-"+i).value=s.n;$("cs-q-"+i).value=Math.round(s.noche*100)/100;
-    });}
-    else cfg.serv.forEach(function(s,i){
+    cfg.serv.forEach(function(s,i){
       var tr=document.createElement("tr");
       tr.innerHTML='<td><input type="text" id="cs-n-'+i+'" aria-label="Servicio"></td>'
-        +'<td><input type="number" min="0" step="any" id="cs-v-'+i+'" aria-label="Valor recibo"></td>'
-        +'<td><input type="number" min="0" step="1" id="cs-r-'+i+'" aria-label="Resta"></td>'
-        +'<td><input type="number" min="0" step="any" id="cs-p-'+i+'" aria-label="Porcentaje"></td>'
-        +'<td><input type="number" min="1" step="1" id="cs-d-'+i+'" aria-label="Días"></td>'
-        +'<td class="r" id="cs-x-'+i+'"></td>';
+        +'<td><input type="number" min="0" step="any" id="cs-q-'+i+'" aria-label="Costo por noche"></td>';
       ts.appendChild(tr);
-      $("cs-n-"+i).value=s.n;$("cs-v-"+i).value=s.valor;$("cs-r-"+i).value=s.resta;$("cs-p-"+i).value=s.pct;$("cs-d-"+i).value=s.dias;
+      $("cs-n-"+i).value=s.n;$("cs-q-"+i).value=s.noche;
     });
     paintServPreview();
   }
-  function paintServPreview(){cfg.serv.forEach(function(s,i){var c=$("cs-x-"+i);if(c)c.textContent=pesos(servNoche(s))})}
+  function paintServPreview(){var t=$("cs-tot");if(t)t.textContent=pesos(totalServ())}
   function readForm(){
     var d={ver:DEF.ver};for(var id in GEN)d[GEN[id]]=$(id).value===""?cfg[GEN[id]]:$(id).value;
     d.rooms=cfg.rooms.map(function(_,i){return {n:$("cr-n-"+i).value.trim(),tarifa:$("cr-t-"+i).value,base:$("cr-b-"+i).value,max:$("cr-m-"+i).value,col:$("cr-c-"+i).value,zon:$("cr-z-"+i).value,man:$("cr-a-"+i).value,lav:$("cr-l-"+i).value,mo:$("cr-f-"+i).value}});
-    function v(id,d0){var e=$(id);return e&&e.value!==""?e.value:d0}
-    d.servDir=$("c-sdir").checked;
-    d.serv=cfg.serv.map(function(s,i){return {n:$("cs-n-"+i).value.trim(),valor:v("cs-v-"+i,s.valor),resta:v("cs-r-"+i,s.resta),pct:v("cs-p-"+i,s.pct),dias:v("cs-d-"+i,s.dias),noche:v("cs-q-"+i,s.noche)}});
+    d.serv=cfg.serv.map(function(s,i){var q=$("cs-q-"+i).value;return {n:$("cs-n-"+i).value.trim(),noche:q===""?s.noche:q}});
     return sane(d);
   }
   $("cfg-form").addEventListener("input",function(e){
     if(/^c-new/.test(e.target.id))return;
-    if(e.target.id==="c-sdir"){var on=e.target.checked;if(on)cfg.serv.forEach(function(s){s.noche=Math.round(servForm(s)*100)/100});cfg.servDir=on;fillForm();}
     cfg=readForm();dirty=true;setSave("Cambios sin guardar. Pulsa «Guardar cambios» para que todos los vean.");render();
   });
   function setSave(t,kind){var s=$("save-status");s.textContent=t;s.style.color=kind==="err"?"var(--bad)":kind==="ok"?"var(--good)":""}
